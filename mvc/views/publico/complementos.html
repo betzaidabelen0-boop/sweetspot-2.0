@@ -1,0 +1,32 @@
+$def with (items, elegidos)
+$var titulo: Complementos
+$var activo: carrito
+
+<section class="pagina">
+    <div class="contenedor">
+
+        <nav class="migas"><a href="/">Inicio</a> / <a href="/carrito">Carrito</a> / Complementos</nav>
+
+        <h1>Elige tus complementos</h1>
+        <p class="detalle__nota">Todo lo que completa tu mesa de dulces. Puedes elegir los que quieras.</p>
+
+        <form method="post" action="/complementos">
+            <div class="rejilla">
+                $for c in items:
+                    <label class="card" style="display:block; padding:16px; cursor:pointer;">
+                        <input type="checkbox" name="complemento" value="$c['id']"
+                               $if c['id'] in elegidos: checked>
+                        <strong>$c['nombre']</strong>
+                        <p>$c['descripcion']</p>
+                        <p class="precio">$$$c['precio'] MXN</p>
+                    </label>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; margin-top:24px;">
+                <a class="btn" href="/carrito">&larr; Volver al carrito</a>
+                <button class="btn" type="submit">Guardar complementos &rarr;</button>
+            </div>
+        </form>
+
+    </div>
+</section>

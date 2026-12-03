@@ -7,6 +7,7 @@ from mvc.controllers.publico.productos import Productos
 from mvc.controllers.publico.producto import Producto
 # Carrito (Kim): Carrito pinta la página, CarritoAgregar recibe el botón "Agregar a mi carrito"
 from mvc.controllers.publico.carrito import Carrito, CarritoAgregar
+from mvc.controllers.publico.complementos import Complementos
 
 #ALEEEEEEEE (vistas de los paquetes)
 render = web.template.render('mvc/views/paquetes/')
@@ -46,6 +47,7 @@ urls = (
     # Carrito (Kim)
     '/carrito', 'Carrito',
     '/carrito/agregar', 'CarritoAgregar', 
+    '/complementos', 'Complementos',
 
 
     # Admin (pendiente)
