@@ -117,7 +117,10 @@ web.config.session_parameters.update({
     "samesite": "Lax",
     "secure": os.environ.get("COOKIE_SEGURA", "") == "1",
     "timeout": 8 * 60 * 60,
-    "ignore_expiry": False,
+    # True: si la cookie apunta a una sesión que ya no existe (p. ej. tras reiniciar el servidor),
+    # web.py crea una nueva en vez de fallar con KeyError 'ip'. La vigencia real la controla
+    # sesiones_abiertas (8 h) en cada petición del panel.
+    "ignore_expiry": True,
     "secret_key": os.environ.get("SECRET_KEY", "SweetsPot-clave-secreta-2026"),
 })
 if web.config.get("_session") is None:
