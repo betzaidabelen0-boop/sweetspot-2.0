@@ -128,6 +128,9 @@ if web.config.get("_session") is None:
 
 def cabeceras_seguridad(manejador):
     """Cabeceras básicas: evita que el sitio se cargue en iframes y que se adivine el tipo de archivo."""
+    # Redirecciones relativas ("/admin" en vez de "http://localhost:8080/admin"): así funcionan
+    # detrás de proxies como GitHub Codespaces o un servidor en producción.
+    web.ctx.home = web.ctx.homepath
     resultado = manejador()
     web.header("X-Frame-Options", "DENY")
     web.header("X-Content-Type-Options", "nosniff")
