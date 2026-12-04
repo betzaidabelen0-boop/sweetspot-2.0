@@ -8,7 +8,7 @@ import web
 from mvc.controllers.calendario import fecha_larga, leer_mes, rejilla
 from mvc.controllers.publico.carrito import cotizacion, resumen_texto, vaciar
 from mvc.controllers.validar_reservacion import ESTILOS, TIPOS_ESPACIO, TIPOS_EVENTO, validar
-from mvc.models.model_horarios import ModelHorarios
+from mvc.models.model_horarios import ModelHorarios, ResultadoOperacion
 from mvc.models.model_reservaciones import ModelReservaciones
 
 logger = logging.getLogger(__name__)
@@ -58,18 +58,27 @@ class Agendamiento:
             return pantalla("", str(datos.get("fecha_evento") or entrada.fecha or ""), datos, errores)
 
         resumen = cotizacion()
-        if not ModelHorarios().ocupar(int(horario["id_num"])):  # type: ignore[index]
-            return pantalla("", str(horario["fecha"]), datos,  # type: ignore[index]
-                            ["Ese horario se acaba de ocupar. Elija otro, por favor."])
         datos.update({"estado": "pendiente", "horario_id": horario["id"],  # type: ignore[index]
                       "total_estimado": resumen["total"], "paquete_id": (resumen["paquete"] or {}).get("id"),
                       "comentarios": "\n\n".join(t for t in (resumen_texto(resumen), datos.get("comentarios") or "") if t) or None})
-        id_reservacion = ModelReservaciones().insertar(datos)
-        if id_reservacion is None:
-            ModelHorarios().liberar(int(horario["id_num"]))  # type: ignore[index]
-            logger.error("ERROR 3001: no se registró la reservación de %s", datos["cliente_nombre"])
+        resultado, id_reservacion = ModelReservaciones().insertar_con_capacidad(datos)
+        if resultado is not ResultadoOperacion.EXITO or not id_reservacion:
+            if resultado in (ResultadoOperacion.ERROR_PARCIAL, ResultadoOperacion.ERROR_COMUNICACION) or (
+                resultado is ResultadoOperacion.EXITO and not id_reservacion
+            ):
+                logger.error("ERROR 3001: resultado incierto al registrar reservación de %s", datos["cliente_nombre"])
+                error = "No pudimos confirmar el resultado. Verifique su reservación antes de intentarlo de nuevo."
+            elif resultado in (
+                ResultadoOperacion.CAPACIDAD_AGOTADA,
+                ResultadoOperacion.HORARIO_CERRADO,
+                ResultadoOperacion.CONFLICTO,
+            ):
+                error = "Ese horario ya no está disponible. Elija otro, por favor."
+            else:
+                logger.error("ERROR 3002: no se registró la reservación (%s)", resultado.value)
+                error = "No pudimos registrar su reservación, intente de nuevo."
             return pantalla("", str(horario["fecha"]), datos,  # type: ignore[index]
-                            ["No pudimos registrar su reservación, intente de nuevo."])
+                            [error])
         vaciar()
         raise web.seeother(f"/reservacion?id={id_reservacion}")
 

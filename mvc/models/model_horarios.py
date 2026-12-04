@@ -1,5 +1,6 @@
 """Modelo de la tabla horarios_disponibles (RF-13 a RF-16)."""
 import logging
+from enum import Enum
 from typing import Any
 
 from mvc.models.model_base import ModelBase
@@ -7,6 +8,35 @@ from mvc.models.model_base import ModelBase
 logger = logging.getLogger(__name__)
 
 ESTADOS = ("disponible", "lleno", "cerrado")
+
+
+class ResultadoOperacion(str, Enum):
+    EXITO = "exito"
+    NO_ENCONTRADO = "no_encontrado"
+    CAPACIDAD_AGOTADA = "capacidad_agotada"
+    HORARIO_CERRADO = "horario_cerrado"
+    CONFLICTO = "conflicto"
+    CONTADOR_INCONSISTENTE = "contador_inconsistente"
+    INVALIDO = "invalido"
+    ERROR_COMUNICACION = "error_comunicacion"
+    ERROR = "error"
+    ERROR_PARCIAL = "error_parcial"
+
+
+def resultado_error(error: Exception) -> ResultadoOperacion:
+    """Clasifica errores de transporte sin depender de un cliente concreto."""
+    modulo = type(error).__module__
+    if isinstance(error, (ConnectionError, TimeoutError)) or modulo.startswith(
+        ("httpx", "httpcore", "requests", "urllib3")
+    ):
+        return ResultadoOperacion.ERROR_COMUNICACION
+    return ResultadoOperacion.ERROR
+
+
+def registrar_error(codigo: int, error: Exception) -> None:
+    """Registra solo el tipo para evitar exponer datos sensibles del cliente."""
+    resultado = resultado_error(error)
+    logger.error("ERROR %s (%s): %s", codigo, resultado.value, type(error).__name__)
 
 
 class ModelHorarios(ModelBase):
@@ -73,37 +103,94 @@ class ModelHorarios(ModelBase):
             logger.error("ERROR 805: %s", error)
             return False
 
-    def ocupar(self, id_num: int) -> bool:
-        """Suma un pedido al horario; si llega a su capacidad pasa a "lleno"."""
+    def obtener_por_id(self, id_num: int) -> tuple[ResultadoOperacion, dict[str, Any] | None]:
+        """Lee un horario por su id numérico y conserva la causa del fallo."""
         try:
-            registros = self.supabase.table("horarios_disponibles").select("*").eq("id", id_num).execute().data or []
-            if not registros or registros[0]["estado"] != "disponible":
-                return False
-            horario = registros[0]
-            pedidos = int(horario["pedidos_actuales"]) + 1
-            estado = "lleno" if pedidos >= int(horario["capacidad_maxima"]) else "disponible"
-            # Solo se actualiza si nadie lo ocupó mientras tanto (mismo número de pedidos)
-            respuesta = (self.supabase.table("horarios_disponibles")
-                         .update({"pedidos_actuales": pedidos, "estado": estado})
-                         .eq("id", id_num).eq("pedidos_actuales", horario["pedidos_actuales"]).execute())
-            return bool(respuesta.data)
+            registros = (self.supabase.table("horarios_disponibles")
+                         .select("*").eq("id", id_num).execute().data)
+            if not registros:
+                return ResultadoOperacion.NO_ENCONTRADO, None
+            return ResultadoOperacion.EXITO, registros[0]
         except Exception as error:
-            logger.error("ERROR 806: %s", error)
-            return False
+            registrar_error(808, error)
+            return resultado_error(error), None
+
+    def ocupar_resultado(self, id_num: int) -> ResultadoOperacion:
+        """Intenta ocupar una unidad con compare-and-swap sobre la fila leída."""
+        estado_lectura, horario = self.obtener_por_id(id_num)
+        if estado_lectura is not ResultadoOperacion.EXITO or horario is None:
+            return estado_lectura
+        try:
+            estado_actual = horario["estado"]
+            if estado_actual == "cerrado":
+                return ResultadoOperacion.HORARIO_CERRADO
+            if estado_actual not in ("disponible", "lleno"):
+                return ResultadoOperacion.ERROR
+
+            pedidos = int(horario["pedidos_actuales"])
+            capacidad = int(horario["capacidad_maxima"])
+            if pedidos < 0 or capacidad < 1 or pedidos > capacidad:
+                return ResultadoOperacion.CONTADOR_INCONSISTENTE
+            if (estado_actual == "lleno") != (pedidos >= capacidad):
+                return ResultadoOperacion.CONTADOR_INCONSISTENTE
+            if pedidos >= capacidad:
+                return ResultadoOperacion.CAPACIDAD_AGOTADA
+
+            nuevos_pedidos = pedidos + 1
+            nuevo_estado = "lleno" if nuevos_pedidos >= capacidad else "disponible"
+            consulta = (self.supabase.table("horarios_disponibles")
+                        .update({"pedidos_actuales": nuevos_pedidos, "estado": nuevo_estado})
+                        .eq("id", id_num)
+                        .eq("pedidos_actuales", horario["pedidos_actuales"])
+                        .eq("capacidad_maxima", horario["capacidad_maxima"])
+                        .eq("estado", estado_actual))
+            respuesta = consulta.select("*").execute()
+            return ResultadoOperacion.EXITO if respuesta.data else ResultadoOperacion.CONFLICTO
+        except Exception as error:
+            registrar_error(809, error)
+            return resultado_error(error)
+
+    def ocupar(self, id_num: int) -> bool:
+        """Interfaz booleana conservada para los controladores existentes."""
+        return self.ocupar_resultado(id_num) is ResultadoOperacion.EXITO
+
+    def liberar_resultado(self, id_num: int | None) -> ResultadoOperacion:
+        """Libera una unidad con compare-and-swap; el llamador debe validar la transición."""
+        if id_num is None:
+            return ResultadoOperacion.INVALIDO
+        estado_lectura, horario = self.obtener_por_id(id_num)
+        if estado_lectura is not ResultadoOperacion.EXITO or horario is None:
+            return estado_lectura
+        try:
+            estado_actual = horario["estado"]
+            pedidos = int(horario["pedidos_actuales"])
+            capacidad = int(horario["capacidad_maxima"])
+            if pedidos <= 0 or capacidad < 1 or pedidos > capacidad:
+                return ResultadoOperacion.CONTADOR_INCONSISTENTE
+            if estado_actual not in ESTADOS:
+                return ResultadoOperacion.ERROR
+            if estado_actual != "cerrado" and ((estado_actual == "lleno") != (pedidos >= capacidad)):
+                return ResultadoOperacion.CONTADOR_INCONSISTENTE
+
+            nuevos_pedidos = pedidos - 1
+            if estado_actual == "cerrado":
+                nuevo_estado = "cerrado"
+            else:
+                nuevo_estado = "lleno" if nuevos_pedidos >= capacidad else "disponible"
+            consulta = (self.supabase.table("horarios_disponibles")
+                        .update({"pedidos_actuales": nuevos_pedidos, "estado": nuevo_estado})
+                        .eq("id", id_num)
+                        .eq("pedidos_actuales", horario["pedidos_actuales"])
+                        .eq("capacidad_maxima", horario["capacidad_maxima"])
+                        .eq("estado", estado_actual))
+            respuesta = consulta.select("*").execute()
+            return ResultadoOperacion.EXITO if respuesta.data else ResultadoOperacion.CONFLICTO
+        except Exception as error:
+            registrar_error(810, error)
+            return resultado_error(error)
 
     def liberar(self, id_num: int | None) -> None:
-        """Resta un pedido cuando una reservación se cancela o se borra."""
-        try:
-            if id_num is None:
-                return
-            registros = self.supabase.table("horarios_disponibles").select("*").eq("id", id_num).execute().data or []
-            if not registros:
-                return
-            horario = registros[0]
-            pedidos = max(0, int(horario["pedidos_actuales"]) - 1)
-            estado = horario["estado"]
-            if estado == "lleno" and pedidos < int(horario["capacidad_maxima"]):
-                estado = "disponible"
-            self.supabase.table("horarios_disponibles").update({"pedidos_actuales": pedidos, "estado": estado}).eq("id", id_num).execute()
-        except Exception as error:
-            logger.error("ERROR 807: %s", error)
+        """Interfaz heredada; nuevos llamadores deben comprobar liberar_resultado()."""
+        resultado = self.liberar_resultado(id_num)
+        if resultado is not ResultadoOperacion.EXITO:
+            logger.error("ERROR 815: no se liberó el horario (%s)", resultado.value)
