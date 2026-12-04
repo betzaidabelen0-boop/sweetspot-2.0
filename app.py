@@ -1,36 +1,61 @@
-import web
+"""SweetsPot: punto de entrada de la aplicación (web.py, patrón MVC)."""
 import logging
+import os
 
-# Controladores públicos (lo que ve el cliente)
+import web
+
+# Público (lo que ve el cliente)
 from mvc.controllers.publico.index import Index
 from mvc.controllers.publico.productos import Productos
 from mvc.controllers.publico.producto import Producto
-# Carrito (Kim): Carrito pinta la página, CarritoAgregar recibe el botón "Agregar a mi carrito"
-from mvc.controllers.publico.carrito import Carrito, CarritoAgregar
+from mvc.controllers.publico.paquetes import Paquetes
+from mvc.controllers.publico.detalle_paquete import DetallePaquete
+from mvc.controllers.publico.carrito import Carrito, CarritoAgregar, CarritoPaquete
 from mvc.controllers.publico.complementos import Complementos
+from mvc.controllers.publico.agendamiento import Agendamiento, ReservacionConfirmada
+from mvc.controllers.publico.no_encontrado import pagina_no_encontrada
 
-#ALEEEEEEEE (vistas de los paquetes)
-render = web.template.render('mvc/views/paquetes/')
+# Módulo 1: autenticación y sesiones
+from mvc.controllers.admin.login import Login
+from mvc.controllers.admin.cerrar_sesion import CerrarSesion
+from mvc.controllers.admin.index import AdminIndex
 
-class Paquetes:
-    def GET(self):
-        return render.paquetes()
-    
-class DetallePaquete:
-    def GET(self):
-        return render.detalle_paquete()
-
-
-# Controladores del administrador: se importan aquí cuando existan
-# from mvc.controllers.admin.login import Login
+# Módulos del administrador (controladores de acción única)
+from mvc.controllers.admin.usuarios.lista_usuarios import ListaUsuarios
+from mvc.controllers.admin.usuarios.ver_usuario import VerUsuario
+from mvc.controllers.admin.usuarios.insertar_usuario import InsertarUsuario
+from mvc.controllers.admin.usuarios.actualizar_usuario import ActualizarUsuario
+from mvc.controllers.admin.usuarios.borrar_usuario import BorrarUsuario
+from mvc.controllers.admin.productos.lista_productos import ListaProductos
+from mvc.controllers.admin.productos.ver_producto import VerProducto
+from mvc.controllers.admin.productos.insertar_producto import InsertarProducto
+from mvc.controllers.admin.productos.actualizar_producto import ActualizarProducto
+from mvc.controllers.admin.productos.borrar_producto import BorrarProducto
+from mvc.controllers.admin.paquetes.lista_paquetes import ListaPaquetes
+from mvc.controllers.admin.paquetes.ver_paquete import VerPaquete
+from mvc.controllers.admin.paquetes.insertar_paquete import InsertarPaquete
+from mvc.controllers.admin.paquetes.actualizar_paquete import ActualizarPaquete
+from mvc.controllers.admin.paquetes.borrar_paquete import BorrarPaquete
+from mvc.controllers.admin.horarios.lista_horarios import ListaHorarios
+from mvc.controllers.admin.horarios.ver_horario import VerHorario
+from mvc.controllers.admin.horarios.insertar_horario import InsertarHorario
+from mvc.controllers.admin.horarios.actualizar_horario import ActualizarHorario
+from mvc.controllers.admin.horarios.borrar_horario import BorrarHorario
+from mvc.controllers.admin.reservaciones.lista_reservaciones import ListaReservaciones
+from mvc.controllers.admin.reservaciones.ver_reservacion import VerReservacion
+from mvc.controllers.admin.reservaciones.insertar_reservacion import InsertarReservacion
+from mvc.controllers.admin.reservaciones.actualizar_reservacion import ActualizarReservacion
+from mvc.controllers.admin.reservaciones.borrar_reservacion import BorrarReservacion
 
 logging.basicConfig(
     filename="app.log",
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S",
-    encoding="utf-8",  # Evita errores con tildes o caracteres especiales
+    encoding="utf-8",
 )
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logger = logging.getLogger(__name__)
 
 web.config.debug = False
 
@@ -39,23 +64,80 @@ urls = (
     '/', 'Index',
     '/productos', 'Productos',
     '/producto', 'Producto',
-    
-    # url de ALEEEEE (paquetes)
     '/paquetes', 'Paquetes',
     '/detalle_paquete', 'DetallePaquete',
-
-    # Carrito (Kim)
     '/carrito', 'Carrito',
-    '/carrito/agregar', 'CarritoAgregar', 
+    '/carrito/agregar', 'CarritoAgregar',
+    '/carrito/paquete', 'CarritoPaquete',
     '/complementos', 'Complementos',
+    '/agendamiento', 'Agendamiento',
+    '/reservacion', 'ReservacionConfirmada',
 
+    # Módulo 1: autenticación
+    '/login', 'Login',
+    '/cerrar_sesion', 'CerrarSesion',
 
-    # Admin (pendiente)
-
+    # Panel (todas validan la sesión contra sesiones_abiertas)
+    '/admin/?', 'AdminIndex',
+    '/admin/usuarios/?', 'ListaUsuarios',
+    '/admin/usuarios/ver', 'VerUsuario',
+    '/admin/usuarios/insertar', 'InsertarUsuario',
+    '/admin/usuarios/actualizar', 'ActualizarUsuario',
+    '/admin/usuarios/borrar', 'BorrarUsuario',
+    '/admin/productos/?', 'ListaProductos',
+    '/admin/productos/ver', 'VerProducto',
+    '/admin/productos/insertar', 'InsertarProducto',
+    '/admin/productos/actualizar', 'ActualizarProducto',
+    '/admin/productos/borrar', 'BorrarProducto',
+    '/admin/paquetes/?', 'ListaPaquetes',
+    '/admin/paquetes/ver', 'VerPaquete',
+    '/admin/paquetes/insertar', 'InsertarPaquete',
+    '/admin/paquetes/actualizar', 'ActualizarPaquete',
+    '/admin/paquetes/borrar', 'BorrarPaquete',
+    '/admin/horarios/?', 'ListaHorarios',
+    '/admin/horarios/ver', 'VerHorario',
+    '/admin/horarios/insertar', 'InsertarHorario',
+    '/admin/horarios/actualizar', 'ActualizarHorario',
+    '/admin/horarios/borrar', 'BorrarHorario',
+    '/admin/reservaciones/?', 'ListaReservaciones',
+    '/admin/reservaciones/ver', 'VerReservacion',
+    '/admin/reservaciones/insertar', 'InsertarReservacion',
+    '/admin/reservaciones/actualizar', 'ActualizarReservacion',
+    '/admin/reservaciones/borrar', 'BorrarReservacion',
 )
 
 app = web.application(urls, globals())
+app.notfound = pagina_no_encontrada
+
+# RTT05: sesiones de web.py (cookie httponly) validadas en cada petición contra Supabase
+web.config.session_parameters.update({
+    "cookie_name": "sweetspot_sesion",
+    "cookie_path": "/",
+    "httponly": True,
+    "samesite": "Lax",
+    "secure": os.environ.get("COOKIE_SEGURA", "") == "1",
+    "timeout": 8 * 60 * 60,
+    "ignore_expiry": False,
+    "secret_key": os.environ.get("SECRET_KEY", "SweetsPot-clave-secreta-2026"),
+})
+if web.config.get("_session") is None:
+    web.config._session = web.session.Session(app, web.session.DiskStore("sesiones"),
+                                              initializer={"token": None, "email": None, "rol": None,
+                                                           "usuario_id": None, "csrf": None})
+
+
+def cabeceras_seguridad(manejador):
+    """Cabeceras básicas: evita que el sitio se cargue en iframes y que se adivine el tipo de archivo."""
+    resultado = manejador()
+    web.header("X-Frame-Options", "DENY")
+    web.header("X-Content-Type-Options", "nosniff")
+    web.header("Referrer-Policy", "same-origin")
+    if web.ctx.path.startswith("/admin") or web.ctx.path == "/login":
+        web.header("Cache-Control", "no-store")
+    return resultado
+
+
+app.add_processor(cabeceras_seguridad)
 
 if __name__ == "__main__":
     app.run()
-    

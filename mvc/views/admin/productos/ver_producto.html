@@ -1,0 +1,36 @@
+$def with (p)
+$var titulo: Productos
+$var activo: productos
+
+<nav class="migas"><a href="/admin/productos">Productos</a> / $p['nombre']</nav>
+<div class="admin__titulo">
+    <h1>$p['nombre']</h1>
+    <div class="admin__acciones">
+        <a class="btn btn--secundario" href="/admin/productos">Regresar</a>
+        <a class="btn" href="/admin/productos/actualizar?id=$p['id']">Editar</a>
+    </div>
+</div>
+<div class="admin__columnas">
+    <section class="tarjeta">
+        <div class="datos-fila"><span>Categoría</span><strong>$p['categoria']</strong></div>
+        <div class="datos-fila"><span>Precio por pieza</span><strong>$$$p['precio_texto'] MXN</strong></div>
+        <div class="datos-fila"><span>Pedido mínimo</span><strong>$(p.get('pedido_minimo') or 1) piezas</strong></div>
+        <div class="datos-fila"><span>Medidas / cantidad</span><strong>$(p.get('medidas_cantidad') or '—')</strong></div>
+        <div class="datos-fila"><span>Capacidad diaria</span><strong>$(p.get('capacidad_diaria') or '—')</strong></div>
+        <div class="datos-fila"><span>Anticipación</span><strong>$(p.get('anticipacion_dias') or 0) días</strong></div>
+        <div class="datos-fila"><span>Sabores</span><strong>$(p.get('sabores') or '—')</strong></div>
+        <div class="datos-fila"><span>Publicación</span><strong>$('Activo' if p.get('disponible') else 'Oculto')</strong></div>
+        <hr class="divisor">
+        <p class="campo__etiqueta">Descripción</p>
+        <p>$(p.get('descripcion') or 'Sin descripción.')</p>
+        <p class="campo__etiqueta">Ingredientes</p>
+        <p>$(p.get('ingredientes') or 'Sin ingredientes registrados.')</p>
+    </section>
+    <aside class="tarjeta">
+        <h2 class="tarjeta__titulo">Fotografía</h2>
+        $if p.get('fotografia'):
+            <img class="foto-admin" src="$p['fotografia']" alt="$p['nombre']">
+        $else:
+            <p class="texto-suave">Sin fotografía.</p>
+    </aside>
+</div>

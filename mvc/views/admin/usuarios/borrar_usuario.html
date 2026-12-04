@@ -1,0 +1,21 @@
+$def with (u)
+$var titulo: Usuarios
+$var activo: usuarios
+
+<nav class="migas"><a href="/admin/usuarios">Usuarios</a> / Eliminar</nav>
+<div class="admin__titulo"><h1>Eliminar usuario</h1></div>
+<form class="tarjeta tarjeta--angosta" method="post" action="/admin/usuarios/borrar">
+    <input type="hidden" name="csrf" value="$csrf_token()">
+    <input type="hidden" name="id" value="$u['id']">
+    <div class="alerta alerta--aviso">¿Seguro que deseas eliminar este usuario? Esta acción no se puede deshacer.</div>
+    <div class="datos-fila"><span>Correo</span><strong>$u['email']</strong></div>
+    <div class="datos-fila"><span>Rol</span><strong>$u['rol']</strong></div>
+    <div class="datos-fila"><span>Fecha de registro</span><strong>$u['fecha_texto']</strong></div>
+    <div class="acciones-pie">
+        <button class="btn btn--secundario" type="submit" name="accion" value="cancelar">Cancelar</button>
+        $if u['es_yo']:
+            <span class="texto-suave">No puedes eliminar tu propia cuenta.</span>
+        $else:
+            <button class="btn btn--peligro" type="submit" name="accion" value="borrar" data-confirmar="¿Eliminar a $u['email']?">Eliminar</button>
+    </div>
+</form>

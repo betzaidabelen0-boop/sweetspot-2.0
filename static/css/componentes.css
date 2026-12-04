@@ -334,6 +334,8 @@ input[type="radio"] {
   color: var(--gris);
 }
 .calendario__dia--vacio {
+  background: transparent;
+  border-color: transparent;
   cursor: default;
   pointer-events: none;
 }
@@ -417,7 +419,7 @@ input[type="radio"] {
   color: var(--aviso);
   background: var(--aviso-fondo);
 }
-/* Estados de reservación (usar con .insignia) */
+/* Estados de reservación y de horarios */
 .estado--pendiente { color: var(--vino); background: var(--rosa-fondo); border: 1px solid var(--rosa-borde); }
 .estado--confirmada { color: var(--blanco); background: var(--vino); }
 .estado--rechazada { color: var(--error); background: var(--error-fondo); }
@@ -481,4 +483,126 @@ input[type="radio"] {
   .calendario__rejilla { gap: 3px; }
   .calendario__dia { min-height: 48px; padding: 4px 6px; }
   .calendario__nota { display: none; }
+}
+
+/* Filas "Etiqueta ........ valor" del panel de día y del precio */
+.datos-fila {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--esp-2) 0;
+  font-size: 0.8rem;
+}
+.datos-fila--total {
+  font-weight: 600;
+}
+.datos-fila--total strong {
+  font-size: 1.5rem;
+  color: var(--vino);
+}
+
+/* 18. ESTADOS, RESULTADOS Y DETALLES COMPARTIDOS ========================== */
+.estado {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  white-space: nowrap;
+  border-radius: var(--radio-pill);
+}
+.estado--completada,
+.estado--disponible { color: var(--exito); background: var(--exito-fondo); }
+.estado--cancelada,
+.estado--cerrado { color: var(--gris); background: var(--rosa-fondo); border: 1px solid var(--rosa-linea); }
+.estado--lleno { color: var(--aviso); background: var(--aviso-fondo); }
+
+.alerta__lista {
+  margin: var(--esp-2) 0 0;
+  padding-left: var(--esp-5);
+  list-style: disc;
+}
+
+.tarjeta--angosta {
+  max-width: 640px;
+}
+
+/* Pantalla de resultado: "Producto insertado correctamente" / "no encontrado" */
+.resultado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 520px;
+  margin: var(--esp-6) auto;
+  text-align: center;
+}
+.resultado p {
+  color: var(--gris);
+}
+.resultado__icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--esp-4);
+  font-size: 1.5rem;
+  font-weight: 600;
+  border-radius: 50%;
+}
+.resultado--exito .resultado__icono { color: var(--exito); background: var(--exito-fondo); }
+.resultado--error .resultado__icono { color: var(--error); background: var(--error-fondo); }
+
+/* Botones de horario en agendamiento */
+.horarios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+.horario-opcion {
+  position: relative;
+  cursor: pointer;
+}
+.horario-opcion input {
+  position: absolute;
+  opacity: 0;
+}
+.horario-opcion span {
+  display: inline-block;
+  padding: 0.6rem 1rem;
+  font-size: 0.85rem;
+  border: 1px solid var(--rosa-borde);
+  border-radius: var(--radio-sm);
+  transition: background 0.15s, color 0.15s;
+}
+.horario-opcion input:checked + span {
+  color: var(--blanco);
+  background: var(--vino);
+  border-color: var(--vino);
+}
+.horario-opcion input:focus-visible + span {
+  outline: 2px solid var(--vino);
+  outline-offset: 2px;
+}
+
+/* Tarjeta seleccionable de complementos */
+.complemento {
+  display: flex;
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+  background: var(--blanco);
+  border: 1px solid var(--rosa-linea);
+  border-radius: var(--radio-lg);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.complemento:has(input:checked) {
+  border-color: var(--vino);
+  background: var(--rosa-fondo);
+}
+.complemento__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  font-size: 0.85rem;
 }

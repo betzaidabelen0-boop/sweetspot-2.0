@@ -1,0 +1,54 @@
+$def with (h, errores, estados, nuevo)
+$var titulo: Calendario y horarios
+$var activo: horarios
+
+<nav class="migas"><a href="/admin/horarios">Horarios</a> / $('Agregar' if nuevo else 'Editar')</nav>
+<div class="admin__titulo"><h1>$('Agregar horario' if nuevo else 'Editar horario')</h1></div>
+
+<form class="tarjeta tarjeta--angosta" method="post" action="/admin/horarios/$('insertar' if nuevo else 'actualizar')" novalidate>
+    <input type="hidden" name="csrf" value="$csrf_token()">
+    <input type="hidden" name="id" value="$h.get('id', '')">
+    $if errores:
+        <div class="alerta alerta--error" role="alert"><strong>Revise los siguientes datos:</strong>
+            <ul class="alerta__lista">
+            $for e in errores:
+                <li>$e</li>
+            </ul>
+        </div>
+    <div class="campo">
+        <label for="fecha">Fecha <span class="obligatorio">*</span></label>
+        <input type="date" id="fecha" name="fecha" value="$(h.get('fecha') or '')" required>
+    </div>
+    <div class="formulario__fila">
+        <div class="campo">
+            <label for="hora_inicio">Hora de inicio <span class="obligatorio">*</span></label>
+            <input type="time" id="hora_inicio" name="hora_inicio" value="$(h.get('hora_inicio') or '')" required>
+        </div>
+        <div class="campo">
+            <label for="hora_fin">Hora de fin <span class="obligatorio">*</span></label>
+            <input type="time" id="hora_fin" name="hora_fin" value="$(h.get('hora_fin') or '')" required>
+        </div>
+    </div>
+    <div class="formulario__fila">
+        <div class="campo">
+            <label for="capacidad_maxima">Capacidad máxima</label>
+            <input type="number" id="capacidad_maxima" name="capacidad_maxima" min="1" value="$(h.get('capacidad_maxima') or 1)">
+            <span class="campo__ayuda">Eventos que se pueden montar en ese horario.</span>
+        </div>
+        <div class="campo">
+            <label for="pedidos_actuales">Pedidos actuales</label>
+            <input type="number" id="pedidos_actuales" name="pedidos_actuales" min="0" value="$(h.get('pedidos_actuales') or 0)">
+        </div>
+    </div>
+    <div class="campo">
+        <label for="estado">Estado</label>
+        <select id="estado" name="estado">
+            $for e in estados:
+                <option value="$e" $('selected' if h.get('estado', 'disponible') == e else '')>$e</option>
+        </select>
+    </div>
+    <div class="acciones-pie">
+        <button class="btn btn--secundario" type="submit" name="accion" value="cancelar" formnovalidate>Cancelar</button>
+        <button class="btn" type="submit" name="accion" value="guardar">$('Agregar horario' if nuevo else 'Guardar cambios')</button>
+    </div>
+</form>

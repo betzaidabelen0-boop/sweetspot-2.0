@@ -1,0 +1,114 @@
+$def with (p, productos, errores, nuevo)
+$var titulo: Paquetes
+$var activo: paquetes
+
+<form method="post" action="/admin/paquetes/$('insertar' if nuevo else 'actualizar')" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="csrf" value="$csrf_token()">
+    <input type="hidden" name="id" value="$p.get('id', '')">
+
+    <nav class="migas"><a href="/admin/paquetes">Paquetes</a> / $('Nuevo' if nuevo else p.get('nombre', ''))</nav>
+    <div class="admin__titulo">
+        <h1>$('Nuevo paquete' if nuevo else 'Editar paquete')</h1>
+        <div class="admin__acciones">
+            <button class="btn btn--secundario" type="submit" name="accion" value="cancelar" formnovalidate>Cancelar</button>
+            <button class="btn" type="submit" name="accion" value="guardar">$('Agregar paquete' if nuevo else 'Guardar cambios')</button>
+        </div>
+    </div>
+
+    $if errores:
+        <div class="alerta alerta--error" role="alert"><strong>Revise los siguientes datos:</strong>
+            <ul class="alerta__lista">
+            $for e in errores:
+                <li>$e</li>
+            </ul>
+        </div>
+
+    <div class="admin__columnas">
+        <div>
+            <section class="tarjeta">
+                <h2 class="tarjeta__titulo">Información del paquete</h2>
+                <div class="formulario__fila">
+                    <div class="campo">
+                        <label for="nombre">Nombre del paquete <span class="obligatorio">*</span></label>
+                        <input type="text" id="nombre" name="nombre" value="$(p.get('nombre') or '')" required>
+                    </div>
+                    <div class="campo">
+                        <label for="invitados_recomendados">Invitados recomendados</label>
+                        <input type="number" id="invitados_recomendados" name="invitados_recomendados" min="1" value="$(p.get('invitados_recomendados') or '')">
+                    </div>
+                </div>
+                <div class="formulario__fila">
+                    <div class="campo">
+                        <label for="precio">Precio (MXN) <span class="obligatorio">*</span></label>
+                        <input type="number" id="precio" name="precio" min="0" step="0.01" value="$(p.get('precio') if p.get('precio') is not None else '')" required>
+                    </div>
+                    <div class="campo">
+                        <label for="piezas_por_invitado">Piezas por invitado</label>
+                        <input type="number" id="piezas_por_invitado" name="piezas_por_invitado" min="1" value="$(p.get('piezas_por_invitado') or '')">
+                    </div>
+                </div>
+                <div class="campo">
+                    <label for="descripcion">Descripción</label>
+                    <textarea id="descripcion" name="descripcion">$(p.get('descripcion') or '')</textarea>
+                </div>
+            </section>
+
+            <section class="tarjeta">
+                <h2 class="tarjeta__titulo">Composición sugerida</h2>
+                <div id="composicion">
+                    <div class="composicion__fila composicion__cabecera"><span>Producto</span><span>Cantidad</span><span></span></div>
+                    $for f in (p.get('productos') or []) + [{'producto_id': '', 'cantidad': ''}]:
+                        <div class="composicion__fila">
+                            <select name="producto_id" aria-label="Producto">
+                                <option value="">Seleccione…</option>
+                                $for pr in productos:
+                                    <option value="$pr['id']" $('selected' if pr['id'] == f['producto_id'] else '')>$pr['nombre'] · $$$pr['precio']</option>
+                            </select>
+                            <input type="number" name="cantidad" min="1" value="$f['cantidad']" aria-label="Cantidad">
+                            <button class="composicion__quitar" type="button" aria-label="Quitar fila">&times;</button>
+                        </div>
+                </div>
+                <button class="btn btn--secundario" type="button" id="agregar-fila">Agregar producto +</button>
+            </section>
+        </div>
+        <aside>
+            <section class="tarjeta">
+                <h2 class="tarjeta__titulo">Fotografía</h2>
+                $if p.get('fotografia'):
+                    <img class="foto-admin" src="$p['fotografia']" alt="Foto actual">
+                <div class="campo">
+                    <label for="fotografia">$('Cambiar imagen' if p.get('fotografia') else 'Subir imagen')</label>
+                    <input type="file" id="fotografia" name="fotografia" accept=".jpg,.jpeg,.png,.webp">
+                    <span class="campo__ayuda">JPG, PNG o WEBP · máximo 5 MB</span>
+                </div>
+            </section>
+            <section class="tarjeta">
+                <h2 class="tarjeta__titulo">Publicación</h2>
+                <div class="campo">
+                    <label for="disponible">Estado del paquete</label>
+                    <select id="disponible" name="disponible">
+                        <option value="si" $('selected' if p.get('disponible', True) else '')>Activo (visible al público)</option>
+                        <option value="no" $('' if p.get('disponible', True) else 'selected')>Oculto</option>
+                    </select>
+                </div>
+            </section>
+            $if not nuevo:
+                <a class="btn btn--peligro btn--bloque" href="/admin/paquetes/borrar?id=$p['id']">Eliminar paquete</a>
+        </aside>
+    </div>
+</form>
+<script>
+(function () {
+    var caja = document.getElementById('composicion');
+    var modelo = caja.querySelector('.composicion__fila:last-child').cloneNode(true);
+    document.getElementById('agregar-fila').addEventListener('click', function () {
+        var fila = modelo.cloneNode(true);
+        fila.querySelector('select').value = '';
+        fila.querySelector('input').value = '';
+        caja.appendChild(fila);
+    });
+    caja.addEventListener('click', function (e) {
+        if (e.target.classList.contains('composicion__quitar')) { e.target.parentNode.remove(); }
+    });
+})();
+</script>

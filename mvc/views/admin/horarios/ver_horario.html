@@ -1,0 +1,26 @@
+$def with (h, reservaciones)
+$var titulo: Calendario y horarios
+$var activo: horarios
+
+<nav class="migas"><a href="/admin/horarios?mes=$h['fecha'][:7]">Horarios</a> / Detalle</nav>
+<div class="admin__titulo">
+    <h1>$h['hora_inicio'] – $h['hora_fin']</h1>
+    <div class="admin__acciones">
+        <a class="btn btn--secundario" href="/admin/horarios?mes=$h['fecha'][:7]">Regresar</a>
+        <a class="btn" href="/admin/horarios/actualizar?id=$h['id']">Editar</a>
+    </div>
+</div>
+<section class="tarjeta tarjeta--angosta">
+    <div class="datos-fila"><span>Fecha</span><strong>$h['fecha_texto']</strong></div>
+    <div class="datos-fila"><span>Hora de inicio</span><strong>$h['hora_inicio']</strong></div>
+    <div class="datos-fila"><span>Hora de fin</span><strong>$h['hora_fin']</strong></div>
+    <div class="datos-fila"><span>Capacidad máxima</span><strong>$h['capacidad_maxima']</strong></div>
+    <div class="datos-fila"><span>Pedidos actuales</span><strong>$h['pedidos_actuales']</strong></div>
+    <div class="datos-fila"><span>Estado</span><strong><span class="estado estado--$h['estado']">$h['estado']</span></strong></div>
+    $if reservaciones:
+        <hr class="divisor">
+        <p class="campo__etiqueta">Reservaciones en este horario</p>
+        $for r in reservaciones:
+            <div class="evento"><strong>$r['tipo_evento'] de $r['cliente_nombre']</strong>
+                <a class="enlace-flecha" href="/admin/reservaciones/ver?id=$r['id']">Revisar &rarr;</a></div>
+</section>

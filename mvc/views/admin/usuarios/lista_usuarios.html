@@ -1,0 +1,35 @@
+$def with (usuarios)
+$var titulo: Usuarios
+$var activo: usuarios
+
+<div class="admin__titulo">
+    <div>
+        <h1>Usuarios</h1>
+        <p class="texto-suave">Personas con acceso al panel.</p>
+    </div>
+    <a class="btn" href="/admin/usuarios/insertar">Agregar usuario +</a>
+</div>
+
+<section class="tarjeta">
+    $if usuarios:
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead><tr><th>Correo</th><th>Rol</th><th>Fecha de registro</th><th class="tabla__acciones">Acciones</th></tr></thead>
+                <tbody>
+                $for u in usuarios:
+                    <tr>
+                        <td>$u['email']</td>
+                        <td><span class="insignia insignia--suave">$u['rol']</span></td>
+                        <td>$u['fecha_texto']</td>
+                        <td class="tabla__acciones">
+                            <a href="/admin/usuarios/ver?id=$u['id']">Ver</a>
+                            <a href="/admin/usuarios/actualizar?id=$u['id']">Editar</a>
+                            <a class="tabla__borrar" href="/admin/usuarios/borrar?id=$u['id']">Eliminar</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    $else:
+        <div class="vacio"><p>Aún no hay usuarios registrados.</p></div>
+</section>

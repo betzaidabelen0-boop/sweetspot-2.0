@@ -1,0 +1,19 @@
+$def with (r)
+$var titulo: Reservaciones
+$var activo: reservaciones
+
+<nav class="migas"><a href="/admin/reservaciones">Reservaciones</a> / Eliminar</nav>
+<div class="admin__titulo"><h1>Eliminar reservación</h1></div>
+<form class="tarjeta tarjeta--angosta" method="post" action="/admin/reservaciones/borrar">
+    <input type="hidden" name="csrf" value="$csrf_token()">
+    <input type="hidden" name="id" value="$r['id']">
+    <div class="alerta alerta--aviso">¿Seguro que deseas eliminar esta reservación? Esta acción no se puede deshacer.</div>
+    <div class="datos-fila"><span>Cliente</span><strong>$r['cliente_nombre']</strong></div>
+    <div class="datos-fila"><span>Evento</span><strong>$r['tipo_evento']</strong></div>
+    <div class="datos-fila"><span>Fecha y hora</span><strong>$r['fecha_texto'] · $r['hora_inicio']</strong></div>
+    <div class="datos-fila"><span>Estado</span><strong>$r['estado']</strong></div>
+    <div class="acciones-pie">
+        <button class="btn btn--secundario" type="submit" name="accion" value="cancelar">Cancelar</button>
+        <button class="btn btn--peligro" type="submit" name="accion" value="borrar" data-confirmar="¿Eliminar la reservación de $r['cliente_nombre']?">Eliminar</button>
+    </div>
+</form>

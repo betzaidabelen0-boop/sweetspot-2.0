@@ -1,0 +1,112 @@
+$def with (p, categorias, errores, nuevo)
+$var titulo: Productos
+$var activo: productos
+
+<form method="post" action="/admin/productos/$('insertar' if nuevo else 'actualizar')" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="csrf" value="$csrf_token()">
+    <input type="hidden" name="id" value="$p.get('id', '')">
+
+    <nav class="migas"><a href="/admin/productos">Productos</a> / $('Nuevo' if nuevo else p.get('nombre', ''))</nav>
+    <div class="admin__titulo">
+        <h1>$('Nuevo producto' if nuevo else 'Editar producto')</h1>
+        <div class="admin__acciones">
+            <button class="btn btn--secundario" type="submit" name="accion" value="cancelar" formnovalidate>Cancelar</button>
+            <button class="btn" type="submit" name="accion" value="guardar">$('Agregar producto' if nuevo else 'Guardar cambios')</button>
+        </div>
+    </div>
+
+    $if errores:
+        <div class="alerta alerta--error" role="alert"><strong>Revise los siguientes datos:</strong>
+            <ul class="alerta__lista">
+            $for e in errores:
+                <li>$e</li>
+            </ul>
+        </div>
+
+    <div class="admin__columnas">
+        <div>
+            <section class="tarjeta">
+                <h2 class="tarjeta__titulo">Información general</h2>
+                <div class="campo">
+                    <label for="nombre">Nombre del producto <span class="obligatorio">*</span></label>
+                    <input type="text" id="nombre" name="nombre" value="$(p.get('nombre') or '')" maxlength="120" required>
+                </div>
+                <div class="formulario__fila">
+                    <div class="campo">
+                        <label for="categoria_id">Categoría <span class="obligatorio">*</span></label>
+                        <select id="categoria_id" name="categoria_id" required>
+                            <option value="">Seleccione…</option>
+                            $for c in categorias:
+                                <option value="$c['id']" $('selected' if p.get('categoria_id') == c['id'] else '')>$c['nombre']</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="medidas_cantidad">Medidas / cantidad</label>
+                        <input type="text" id="medidas_cantidad" name="medidas_cantidad" value="$(p.get('medidas_cantidad') or '')" placeholder="Ej. caja de 40 piezas">
+                    </div>
+                </div>
+                <div class="campo">
+                    <label for="descripcion">Descripción para el cliente</label>
+                    <textarea id="descripcion" name="descripcion">$(p.get('descripcion') or '')</textarea>
+                </div>
+                <div class="campo">
+                    <label for="ingredientes">Ingredientes</label>
+                    <textarea id="ingredientes" name="ingredientes">$(p.get('ingredientes') or '')</textarea>
+                </div>
+                <div class="campo">
+                    <label for="sabores">Sabores</label>
+                    <input type="text" id="sabores" name="sabores" value="$(p.get('sabores') or '')">
+                </div>
+            </section>
+
+            <section class="tarjeta">
+                <h2 class="tarjeta__titulo">Precio y producción</h2>
+                <div class="formulario__fila">
+                    <div class="campo">
+                        <label for="precio">Precio por pieza (MXN) <span class="obligatorio">*</span></label>
+                        <input type="number" id="precio" name="precio" min="0" step="0.01" value="$(p.get('precio') if p.get('precio') is not None else '')" required>
+                    </div>
+                    <div class="campo">
+                        <label for="pedido_minimo">Pedido mínimo (piezas)</label>
+                        <input type="number" id="pedido_minimo" name="pedido_minimo" min="1" step="1" value="$(p.get('pedido_minimo') or 1)">
+                    </div>
+                </div>
+                <div class="formulario__fila">
+                    <div class="campo">
+                        <label for="capacidad_diaria">Capacidad diaria</label>
+                        <input type="number" id="capacidad_diaria" name="capacidad_diaria" min="0" step="1" value="$(p.get('capacidad_diaria') or '')">
+                    </div>
+                    <div class="campo">
+                        <label for="anticipacion_dias">Anticipación mínima (días)</label>
+                        <input type="number" id="anticipacion_dias" name="anticipacion_dias" min="0" step="1" value="$(p.get('anticipacion_dias') or 0)">
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <aside>
+            <section class="tarjeta">
+                <h2 class="tarjeta__titulo">Fotografía</h2>
+                $if p.get('fotografia'):
+                    <img class="foto-admin" src="$p['fotografia']" alt="Foto actual">
+                <div class="campo">
+                    <label for="fotografia">$('Cambiar imagen' if p.get('fotografia') else 'Subir imagen')</label>
+                    <input type="file" id="fotografia" name="fotografia" accept=".jpg,.jpeg,.png,.webp">
+                    <span class="campo__ayuda">JPG, PNG o WEBP · máximo 5 MB</span>
+                </div>
+            </section>
+            <section class="tarjeta">
+                <h2 class="tarjeta__titulo">Publicación</h2>
+                <div class="campo">
+                    <label for="disponible">Estado del producto</label>
+                    <select id="disponible" name="disponible">
+                        <option value="si" $('selected' if p.get('disponible', True) else '')>Activo (visible en el catálogo)</option>
+                        <option value="no" $('' if p.get('disponible', True) else 'selected')>Oculto</option>
+                    </select>
+                </div>
+            </section>
+            $if not nuevo:
+                <a class="btn btn--peligro btn--bloque" href="/admin/productos/borrar?id=$p['id']">Eliminar producto</a>
+        </aside>
+    </div>
+</form>

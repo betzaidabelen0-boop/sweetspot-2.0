@@ -1,0 +1,57 @@
+$def with (d)
+$var titulo: Inicio
+$var activo: inicio
+
+<div class="admin__titulo">
+    <div>
+        <p class="etiqueta">Bienvenida</p>
+        <h1>Hola, $d['usuario']['email'].split('@')[0]</h1>
+        <p class="texto-suave">Esto es lo que viene en tu agenda.</p>
+    </div>
+    <div class="admin__acciones">
+        <a class="btn btn--secundario" href="/admin/horarios/insertar">Agregar horario</a>
+        <a class="btn" href="/admin/reservaciones/insertar">Nueva reservación +</a>
+    </div>
+</div>
+
+<div class="resumen">
+    <a class="resumen__item" href="/admin/reservaciones?estado=pendiente">
+        <span class="resumen__numero">$d['pendientes']</span>
+        <span>Solicitudes pendientes</span>
+    </a>
+    <a class="resumen__item" href="/admin/reservaciones">
+        <span class="resumen__numero">$d['total_proximas']</span>
+        <span>Eventos próximos</span>
+    </a>
+    <a class="resumen__item" href="/admin/horarios">
+        <span class="resumen__numero">$d['horarios_libres']</span>
+        <span>Horarios libres (30 días)</span>
+    </a>
+</div>
+
+<section class="tarjeta">
+    <div class="fila fila--entre">
+        <h2 class="tarjeta__titulo">Próximos eventos</h2>
+        <a class="enlace-flecha" href="/admin/reservaciones">Ver todas &rarr;</a>
+    </div>
+    $if d['proximas']:
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Evento</th><th>Invitados</th><th>Estado</th><th></th></tr></thead>
+                <tbody>
+                $for r in d['proximas']:
+                    <tr>
+                        <td>$r['fecha_texto']</td>
+                        <td>$r['hora_inicio']</td>
+                        <td>$r['cliente_nombre']</td>
+                        <td>$r['tipo_evento']</td>
+                        <td>$(r['num_invitados'] or '—')</td>
+                        <td><span class="estado estado--$r['estado']">$r['estado']</span></td>
+                        <td><a class="enlace-flecha" href="/admin/reservaciones/ver?id=$r['id']">Revisar &rarr;</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    $else:
+        <p class="texto-suave">No hay eventos próximos.</p>
+</section>

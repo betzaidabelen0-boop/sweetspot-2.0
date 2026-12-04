@@ -19,6 +19,8 @@ $ activo = content.get('activo', '')
         <div class="contenedor navbar__interior">
             <a class="navbar__logo" href="/">SweetsPot</a>
 
+            <button class="navbar__toggle" type="button" aria-label="Abrir menú" aria-expanded="false" onclick="var a=document.querySelector('.navbar__menu').classList.toggle('abierto');document.querySelector('.navbar__acciones').classList.toggle('abierto',a);this.setAttribute('aria-expanded',a);">&#9776;</button>
+
             <nav class="navbar__menu">
                 <a class="navbar__enlace $('activo' if activo == 'inicio' else '')" href="/">Inicio</a>
                 <a class="navbar__enlace $('activo' if activo == 'productos' else '')" href="/productos">Productos</a>
@@ -28,8 +30,8 @@ $ activo = content.get('activo', '')
             </nav>
 
             <div class="navbar__acciones">
-                <a class="navbar__enlace" href="#">Mi cuenta</a>
-                <a class="btn" href="#">Personalizar mi mesa</a>
+                <a class="navbar__enlace" href="/login">Mi cuenta</a>
+                <a class="btn" href="/agendamiento">Personalizar mi mesa</a>
             </div>
         </div>
     </header>

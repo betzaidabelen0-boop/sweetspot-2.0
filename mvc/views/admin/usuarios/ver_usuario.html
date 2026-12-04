@@ -1,0 +1,17 @@
+$def with (u)
+$var titulo: Usuarios
+$var activo: usuarios
+
+<nav class="migas"><a href="/admin/usuarios">Usuarios</a> / Detalle</nav>
+<div class="admin__titulo">
+    <h1>$u['email']</h1>
+    <div class="admin__acciones">
+        <a class="btn btn--secundario" href="/admin/usuarios">Regresar</a>
+        <a class="btn" href="/admin/usuarios/actualizar?id=$u['id']">Editar</a>
+    </div>
+</div>
+<section class="tarjeta tarjeta--angosta">
+    <div class="datos-fila"><span>Correo</span><strong>$u['email']</strong></div>
+    <div class="datos-fila"><span>Rol</span><strong>$u['rol']</strong></div>
+    <div class="datos-fila"><span>Fecha de registro</span><strong>$u['fecha_texto']</strong></div>
+</section>

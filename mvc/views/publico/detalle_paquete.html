@@ -1,0 +1,37 @@
+$def with (p)
+$var titulo: Paquete $p['nombre']
+$var activo: paquetes
+
+<section class="pagina">
+    <div class="contenedor">
+        <nav class="migas"><a href="/">Inicio</a> / <a href="/paquetes">Servicios y paquetes</a> / $p['nombre']</nav>
+        <div class="detalle-paquete">
+            <div>
+                $if p.get('fotografia'):
+                    <img class="detalle-paquete__foto" src="$p['fotografia']" alt="Mesa del paquete $p['nombre']">
+                <h2 class="mt-6">$p['nombre']</h2>
+                $if p.get('descripcion'):
+                    <p class="texto-suave">$p['descripcion']</p>
+            </div>
+            <aside class="detalle-paquete__caja">
+                <h1>Paquete $p['nombre']</h1>
+                <div class="detalle-paquete__precio">
+                    <span class="etiqueta">Desde</span>
+                    <strong>$$$p['precio_texto'] MXN</strong>
+                </div>
+                $if p.get('invitados_recomendados'):
+                    <p class="detalle__nota">Para $p['invitados_recomendados'] invitados$(' · %s piezas por invitado' % p['piezas_por_invitado'] if p.get('piezas_por_invitado') else '')</p>
+                $if p['productos']:
+                    <ul class="lista-check lista-check--oscura mb-4">
+                        $for f in p['productos']:
+                            <li>$f['cantidad'] piezas de $f['nombre']</li>
+                        <li>Montaje y retiro incluidos</li>
+                    </ul>
+                <form method="post" action="/carrito/paquete">
+                    <input type="hidden" name="id" value="$p['id']">
+                    <button class="btn btn--bloque" type="submit">Agregar a mi carrito +</button>
+                </form>
+            </aside>
+        </div>
+    </div>
+</section>

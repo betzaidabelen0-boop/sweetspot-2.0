@@ -1,0 +1,48 @@
+$def with (paquetes)
+$var titulo: Paquetes
+$var activo: paquetes
+
+<div class="admin__titulo">
+    <div>
+        <h1>Paquetes</h1>
+        <p class="texto-suave">Mesas armadas que el cliente puede elegir.</p>
+    </div>
+    <a class="btn" href="/admin/paquetes/insertar">Nuevo paquete +</a>
+</div>
+
+<section class="tarjeta">
+    $if paquetes:
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead><tr><th>Foto</th><th>Paquete</th><th>Invitados</th><th>Piezas por invitado</th><th>Precio</th><th>Publicación</th><th class="tabla__acciones">Acciones</th></tr></thead>
+                <tbody>
+                $for p in paquetes:
+                    <tr>
+                        <td>
+                            $if p.get('fotografia'):
+                                <img class="tabla__foto" src="$p['fotografia']" alt="">
+                            $else:
+                                <span class="tabla__foto tabla__foto--vacia"></span>
+                        </td>
+                        <td><strong>$p['nombre']</strong></td>
+                        <td>$(p.get('invitados_recomendados') or '—')</td>
+                        <td>$(p.get('piezas_por_invitado') or '—')</td>
+                        <td>$$$p['precio_texto']</td>
+                        <td>
+                            $if p.get('disponible'):
+                                <span class="insignia insignia--exito">Activo</span>
+                            $else:
+                                <span class="insignia insignia--suave">Oculto</span>
+                        </td>
+                        <td class="tabla__acciones">
+                            <a href="/admin/paquetes/ver?id=$p['id']">Ver</a>
+                            <a href="/admin/paquetes/actualizar?id=$p['id']">Editar</a>
+                            <a class="tabla__borrar" href="/admin/paquetes/borrar?id=$p['id']">Eliminar</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    $else:
+        <div class="vacio"><p>Aún no hay paquetes registrados.</p><a class="btn btn--secundario" href="/admin/paquetes/insertar">Crear el primero</a></div>
+</section>

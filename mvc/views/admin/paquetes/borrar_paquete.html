@@ -1,0 +1,20 @@
+$def with (p)
+$var titulo: Paquetes
+$var activo: paquetes
+
+<nav class="migas"><a href="/admin/paquetes">Paquetes</a> / Eliminar</nav>
+<div class="admin__titulo"><h1>Eliminar paquete</h1></div>
+<form class="tarjeta tarjeta--angosta" method="post" action="/admin/paquetes/borrar">
+    <input type="hidden" name="csrf" value="$csrf_token()">
+    <input type="hidden" name="id" value="$p['id']">
+    <div class="alerta alerta--aviso">¿Seguro que deseas eliminar este paquete? Las reservaciones que lo usaban se conservarán sin paquete asignado.</div>
+    $if p.get('fotografia'):
+        <img class="foto-admin foto-admin--chica" src="$p['fotografia']" alt="$p['nombre']">
+    <div class="datos-fila"><span>Nombre</span><strong>$p['nombre']</strong></div>
+    <div class="datos-fila"><span>Precio</span><strong>$$$p['precio_texto'] MXN</strong></div>
+    <div class="datos-fila"><span>Invitados</span><strong>$(p.get('invitados_recomendados') or '—')</strong></div>
+    <div class="acciones-pie">
+        <button class="btn btn--secundario" type="submit" name="accion" value="cancelar">Cancelar</button>
+        <button class="btn btn--peligro" type="submit" name="accion" value="borrar" data-confirmar="¿Eliminar el paquete $p['nombre']?">Eliminar</button>
+    </div>
+</form>

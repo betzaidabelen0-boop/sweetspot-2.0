@@ -1,0 +1,20 @@
+$def with (p)
+$var titulo: Productos
+$var activo: productos
+
+<nav class="migas"><a href="/admin/productos">Productos</a> / Eliminar</nav>
+<div class="admin__titulo"><h1>Eliminar producto</h1></div>
+<form class="tarjeta tarjeta--angosta" method="post" action="/admin/productos/borrar">
+    <input type="hidden" name="csrf" value="$csrf_token()">
+    <input type="hidden" name="id" value="$p['id']">
+    <div class="alerta alerta--aviso">¿Seguro que deseas eliminar este producto? Dejará de mostrarse en el catálogo y en los paquetes.</div>
+    $if p.get('fotografia'):
+        <img class="foto-admin foto-admin--chica" src="$p['fotografia']" alt="$p['nombre']">
+    <div class="datos-fila"><span>Nombre</span><strong>$p['nombre']</strong></div>
+    <div class="datos-fila"><span>Categoría</span><strong>$p['categoria']</strong></div>
+    <div class="datos-fila"><span>Precio</span><strong>$$$p['precio_texto'] MXN</strong></div>
+    <div class="acciones-pie">
+        <button class="btn btn--secundario" type="submit" name="accion" value="cancelar">Cancelar</button>
+        <button class="btn btn--peligro" type="submit" name="accion" value="borrar" data-confirmar="¿Eliminar $p['nombre']?">Eliminar</button>
+    </div>
+</form>

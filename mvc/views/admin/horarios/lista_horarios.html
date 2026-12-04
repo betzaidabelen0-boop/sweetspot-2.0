@@ -1,0 +1,117 @@
+$def with (d)
+$var titulo: Calendario y horarios
+$var activo: horarios
+$ mes = d['mes']
+
+<div class="admin__titulo">
+    <div>
+        <h1>Fechas agendadas</h1>
+        <p class="texto-suave">Horarios disponibles y eventos del mes.</p>
+    </div>
+    <a class="btn" href="/admin/horarios/insertar">Agregar horario +</a>
+</div>
+
+<div class="admin__columnas">
+    <section class="calendario">
+        <div class="calendario__cabecera">
+            <h2 class="calendario__titulo">$mes['titulo']</h2>
+            <div class="calendario__nav">
+                <a href="/admin/horarios?mes=$mes['anterior']" aria-label="Mes anterior">&lsaquo;</a>
+                <a href="/admin/horarios">Hoy</a>
+                <a href="/admin/horarios?mes=$mes['siguiente']" aria-label="Mes siguiente">&rsaquo;</a>
+            </div>
+        </div>
+        <div class="calendario__rejilla">
+            $for nombre in ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']:
+                <span class="calendario__semana">$nombre</span>
+            $for semana in mes['semanas']:
+                $for dia in semana:
+                    $if dia is None:
+                        <span class="calendario__dia calendario__dia--vacio"></span>
+                    $else:
+                        $ clave = dia.isoformat()
+                        $ info = d['por_dia'].get(clave)
+                        $ clases = 'calendario__dia'
+                        $if clave == d['dia']:
+                            $ clases += ' calendario__dia--seleccionado'
+                        $elif dia < mes['hoy']:
+                            $ clases += ' calendario__dia--pasado'
+                        $elif info and info['reservaciones']:
+                            $ clases += ' calendario__dia--solicitud'
+                        <a class="$clases" href="/admin/horarios?mes=$mes['clave']&amp;dia=$clave">
+                            <span>$dia.day</span>
+                            $if info:
+                                $ libres = len([h for h in info['horarios'] if h['estado'] == 'disponible'])
+                                $if info['reservaciones']:
+                                    <span class="calendario__nota">$info['reservaciones'][0]['cliente_nombre'].split(' ')[0] · $info['reservaciones'][0]['estado']</span>
+                                $elif libres:
+                                    <span class="calendario__nota">$libres $('horario' if libres == 1 else 'horarios')</span>
+                                $else:
+                                    <span class="calendario__nota">Completo</span>
+                        </a>
+        </div>
+        <div class="calendario__leyenda">
+            <span><i class="leyenda__punto leyenda__punto--seleccionado"></i> Con evento</span>
+            <span><i class="leyenda__punto leyenda__punto--disponible"></i> Con horario libre</span>
+            <span><i class="leyenda__punto leyenda__punto--no-disponible"></i> Pasado</span>
+        </div>
+    </section>
+
+    <aside class="tarjeta">
+        $if d['detalle']:
+            <p class="etiqueta">Día seleccionado</p>
+            <h2 class="tarjeta__titulo">$d['dia_texto']</h2>
+            $for h in d['detalle']['horarios']:
+                <div class="horario">
+                    <div>
+                        <strong>$h['hora_inicio'] – $h['hora_fin']</strong>
+                        <span class="calendario__nota">$h['pedidos_actuales'] de $h['capacidad_maxima'] · $h['estado']</span>
+                    </div>
+                    <span class="horario__acciones">
+                        <a href="/admin/horarios/ver?id=$h['id']">Ver</a>
+                        <a href="/admin/horarios/actualizar?id=$h['id']">Editar</a>
+                        <a class="tabla__borrar" href="/admin/horarios/borrar?id=$h['id']">Eliminar</a>
+                    </span>
+                </div>
+            $for r in d['detalle']['reservaciones']:
+                <div class="evento">
+                    <span class="estado estado--$r['estado']">$r['estado']</span>
+                    <strong>$r['tipo_evento'] de $r['cliente_nombre']</strong>
+                    $r['hora_inicio'] · $(r['num_invitados'] or '—') invitados · $r['ubicacion']
+                    <br><a class="enlace-flecha" href="/admin/reservaciones/ver?id=$r['id']">Revisar solicitud &rarr;</a>
+                </div>
+            <a class="btn btn--secundario btn--bloque mt-4" href="/admin/horarios/insertar?fecha=$d['dia']">Agregar horario este día</a>
+        $else:
+            <h2 class="tarjeta__titulo">Elige un día</h2>
+            <p class="texto-suave">Toca una fecha con horarios o eventos para ver el detalle.</p>
+            <a class="btn btn--secundario btn--bloque" href="/admin/horarios/insertar">Agregar horario</a>
+    </aside>
+</div>
+
+<section class="tarjeta">
+    <h2 class="tarjeta__titulo">Horarios de $mes['titulo']</h2>
+    $if d['horarios']:
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead><tr><th>Fecha</th><th>Inicio</th><th>Fin</th><th>Capacidad máxima</th><th>Pedidos actuales</th><th>Estado</th><th class="tabla__acciones">Acciones</th></tr></thead>
+                <tbody>
+                $for h in d['horarios']:
+                    <tr>
+                        <td>$h['fecha']</td>
+                        <td>$h['hora_inicio']</td>
+                        <td>$h['hora_fin']</td>
+                        <td>$h['capacidad_maxima']</td>
+                        <td>$h['pedidos_actuales']</td>
+                        <td><span class="estado estado--$h['estado']">$h['estado']</span></td>
+                        <td class="tabla__acciones">
+                            <a href="/admin/horarios/ver?id=$h['id']">Ver</a>
+                            <a href="/admin/horarios/actualizar?id=$h['id']">Editar</a>
+                            <a class="tabla__borrar" href="/admin/horarios/borrar?id=$h['id']">Eliminar</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    $else:
+        <div class="vacio"><p>No hay horarios registrados en este mes.</p></div>
+</section>

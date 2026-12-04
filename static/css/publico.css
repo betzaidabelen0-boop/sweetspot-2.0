@@ -389,6 +389,23 @@
   color: var(--vino);
 }
 
+/* AGENDAMIENTO ======================================================== */
+.reserva {
+  display: grid;
+  grid-template-columns: 1.9fr 1fr;
+  gap: var(--esp-5);
+  align-items: start;
+  margin-top: var(--esp-5);
+}
+.reserva .cotizacion {
+  position: sticky;
+  top: var(--esp-5);
+}
+a.calendario__dia {
+  color: var(--carbon);
+  text-decoration: none;
+}
+
 /* RESPONSIVE ============================================================ */
 @media (max-width: 992px) {
   .hero__interior,
@@ -403,6 +420,8 @@
 }
 
 @media (max-width: 768px) {
+  .reserva { grid-template-columns: 1fr; }
+  .reserva .cotizacion { position: static; }
   .navbar__interior { grid-template-columns: 1fr auto; }
   .navbar__toggle { display: block; }
   .navbar__menu,
