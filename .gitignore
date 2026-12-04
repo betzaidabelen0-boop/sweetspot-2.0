@@ -7,3 +7,4 @@ sesiones/
 static/fotos/*
 !static/fotos/.gitkeep
 docs/casos_de_uso/casos_de_uso.html
+docs/documentacion/documentacion.html
