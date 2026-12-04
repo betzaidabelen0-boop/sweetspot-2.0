@@ -1,0 +1,180 @@
+$def with (v)
+$var titulo: Agendamiento
+$var activo: agendamiento
+$ mes = v['mes']
+$ d = v['datos']
+$ c = v['cotizacion']
+
+<section class="pagina">
+    <div class="contenedor">
+        <nav class="migas"><a href="/">Inicio</a> / Agendamiento</nav>
+        <div class="pagina__encabezado">
+            <h1>Reserve su fecha</h1>
+            <p class="subtitulo">Consulte las fechas libres, elija un horario y complete los datos de su evento.</p>
+        </div>
+
+        $if v['errores']:
+            <div class="alerta alerta--error" role="alert"><strong>Revise los siguientes datos:</strong>
+                <ul class="alerta__lista">
+                $for e in v['errores']:
+                    <li>$e</li>
+                </ul>
+            </div>
+
+        <section class="calendario" id="calendario">
+            <div class="calendario__cabecera">
+                <h2 class="calendario__titulo">$mes['titulo']</h2>
+                <div class="calendario__nav">
+                    $if v['puede_retroceder']:
+                        <a href="/agendamiento?mes=$mes['anterior']#calendario" aria-label="Mes anterior">&lsaquo; Anterior</a>
+                    <a href="/agendamiento?mes=$mes['siguiente']#calendario" aria-label="Mes siguiente">Siguiente &rsaquo;</a>
+                </div>
+            </div>
+            <div class="calendario__rejilla">
+                $for nombre in ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']:
+                    <span class="calendario__semana">$nombre</span>
+                $for semana in mes['semanas']:
+                    $for dia in semana:
+                        $if dia is None:
+                            <span class="calendario__dia calendario__dia--vacio"></span>
+                        $else:
+                            $ clave = dia.isoformat()
+                            $ libres = v['por_dia'].get(clave, [])
+                            $if clave == v['fecha']:
+                                <a class="calendario__dia calendario__dia--seleccionado" href="/agendamiento?fecha=$clave#horarios" aria-current="date"><span>$dia.day</span><span class="calendario__nota">Elegido</span></a>
+                            $elif libres:
+                                <a class="calendario__dia" href="/agendamiento?fecha=$clave#horarios"><span>$dia.day</span><span class="calendario__nota">$len(libres) $('horario' if len(libres) == 1 else 'horarios')</span></a>
+                            $elif dia < mes['hoy']:
+                                <span class="calendario__dia calendario__dia--pasado"><span>$dia.day</span></span>
+                            $else:
+                                <span class="calendario__dia calendario__dia--completo"><span>$dia.day</span><span class="calendario__nota">Sin horario</span></span>
+            </div>
+            <div class="calendario__leyenda">
+                <span><i class="leyenda__punto leyenda__punto--seleccionado"></i> Seleccionado</span>
+                <span><i class="leyenda__punto leyenda__punto--disponible"></i> Disponible</span>
+                <span><i class="leyenda__punto leyenda__punto--no-disponible"></i> No disponible</span>
+            </div>
+        </section>
+
+        <form method="post" action="/agendamiento" novalidate>
+            <input type="hidden" name="fecha" value="$v['fecha']">
+            <div class="reserva">
+                <div>
+                    <section class="tarjeta" id="horarios">
+                        <h2 class="tarjeta__titulo">Horario</h2>
+                        $if v['fecha']:
+                            <p class="texto-suave">$v['fecha_texto']</p>
+                            <div class="horarios">
+                                $for h in v['por_dia'][v['fecha']]:
+                                    <label class="horario-opcion">
+                                        <input type="radio" name="horario" value="$h['id']" $('checked' if d.get('horario') == h['id'] or len(v['por_dia'][v['fecha']]) == 1 else '') required>
+                                        <span>$h['hora_inicio'] – $h['hora_fin'] h</span>
+                                    </label>
+                            </div>
+                        $else:
+                            <p class="texto-suave">Primero elija en el calendario un día disponible.</p>
+                    </section>
+
+                    <section class="tarjeta">
+                        <h2 class="tarjeta__titulo">Su evento</h2>
+                        <div class="formulario__fila">
+                            <div class="campo">
+                                <label for="tipo_evento">Tipo de evento <span class="obligatorio">*</span></label>
+                                <select id="tipo_evento" name="tipo_evento" required>
+                                    <option value="">Seleccione…</option>
+                                    $for t in v['tipos']:
+                                        <option $('selected' if d.get('tipo_evento') == t else '')>$t</option>
+                                </select>
+                            </div>
+                            <div class="campo">
+                                <label for="num_invitados">Número de invitados <span class="obligatorio">*</span></label>
+                                <input type="number" id="num_invitados" name="num_invitados" min="1" value="$(d.get('num_invitados') or '')" required>
+                            </div>
+                        </div>
+                        <div class="formulario__fila">
+                            <div class="campo">
+                                <label for="nombre_evento">Nombre del evento</label>
+                                <input type="text" id="nombre_evento" name="nombre_evento" value="$(d.get('nombre_evento') or '')" placeholder="Ej. Cumpleaños de Valeria">
+                            </div>
+                            <div class="campo">
+                                <label for="estilo">Estilo</label>
+                                <select id="estilo" name="estilo">
+                                    <option value="">Sin definir</option>
+                                    $for t in v['estilos']:
+                                        <option $('selected' if d.get('estilo') == t else '')>$t</option>
+                                </select>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="tarjeta">
+                        <h2 class="tarjeta__titulo">¿Dónde vamos a celebrar?</h2>
+                        <div class="campo">
+                            <label for="ubicacion">Dirección completa <span class="obligatorio">*</span></label>
+                            <input type="text" id="ubicacion" name="ubicacion" value="$(d.get('ubicacion') or '')" placeholder="Calle, número, colonia" required>
+                        </div>
+                        <div class="formulario__fila">
+                            <div class="campo"><label for="recinto">Recinto o nombre del lugar</label><input type="text" id="recinto" name="recinto" value="$(d.get('recinto') or '')"></div>
+                            <div class="campo"><label for="codigo_postal">Código postal</label><input type="text" id="codigo_postal" name="codigo_postal" inputmode="numeric" value="$(d.get('codigo_postal') or '')"></div>
+                        </div>
+                        <div class="formulario__fila">
+                            <div class="campo"><label for="ciudad">Ciudad</label><input type="text" id="ciudad" name="ciudad" value="$(d.get('ciudad') or '')"></div>
+                            <div class="campo"><label for="municipio">Municipio / alcaldía</label><input type="text" id="municipio" name="municipio" value="$(d.get('municipio') or '')"></div>
+                        </div>
+                        <div class="campo">
+                            <label for="tipo_espacio">Tipo de espacio</label>
+                            <select id="tipo_espacio" name="tipo_espacio">
+                                <option value="">Sin definir</option>
+                                $for t in v['espacios']:
+                                    <option $('selected' if d.get('tipo_espacio') == t else '')>$t</option>
+                            </select>
+                        </div>
+                        <div class="campo"><label for="referencias">Accesos y referencias</label><textarea id="referencias" name="referencias">$(d.get('referencias') or '')</textarea></div>
+                    </section>
+
+                    <section class="tarjeta">
+                        <h2 class="tarjeta__titulo">Sus datos</h2>
+                        <div class="campo">
+                            <label for="cliente_nombre">Nombre completo <span class="obligatorio">*</span></label>
+                            <input type="text" id="cliente_nombre" name="cliente_nombre" value="$(d.get('cliente_nombre') or '')" autocomplete="name" required>
+                        </div>
+                        <div class="formulario__fila">
+                            <div class="campo">
+                                <label for="cliente_telefono">Teléfono <span class="obligatorio">*</span></label>
+                                <input type="tel" id="cliente_telefono" name="cliente_telefono" value="$(d.get('cliente_telefono') or '')" autocomplete="tel" required>
+                            </div>
+                            <div class="campo">
+                                <label for="cliente_correo">Correo</label>
+                                <input type="email" id="cliente_correo" name="cliente_correo" value="$(d.get('cliente_correo') or '')" autocomplete="email">
+                            </div>
+                        </div>
+                        <div class="campo"><label for="comentarios">Comentarios</label><textarea id="comentarios" name="comentarios">$(d.get('comentarios') or '')</textarea></div>
+                    </section>
+                </div>
+
+                <aside class="cotizacion">
+                    <p class="etiqueta">Resumen</p>
+                    $if c['vacio']:
+                        <p class="texto-suave">Aún no hay productos en su carrito. Puede reservar la fecha y le enviaremos una propuesta.</p>
+                        <a class="enlace-flecha" href="/productos">Ver productos &rarr;</a>
+                    $else:
+                        $if c['paquete']:
+                            <div class="cotizacion__linea"><span>Paquete $c['paquete']['nombre']</span><span>$$$c['paquete']['precio_texto']</span></div>
+                        $if c['productos']:
+                            <div class="cotizacion__linea"><span>$c['total_piezas'] piezas</span><span>$$$c['subtotal_texto']</span></div>
+                        $if c['complementos']:
+                            <div class="cotizacion__linea"><span>$len(c['complementos']) complementos</span><span>$$$c['complementos_texto']</span></div>
+                        $if c['montaje']:
+                            <div class="cotizacion__linea"><span>Montaje esencial</span><span>$$$c['montaje_texto']</span></div>
+                        <hr>
+                        <div class="cotizacion__total"><span>Total estimado</span><strong>$$$c['total_texto']</strong></div>
+                    <button class="btn btn--bloque btn--grande mt-4" type="submit">Confirmar reservación</button>
+                    <p class="campo__ayuda mt-4">Su reservación queda pendiente hasta que la confirmemos por teléfono.</p>
+                </aside>
+            </div>
+            <div class="acciones-pie">
+                <a class="btn btn--secundario" href="/complementos">&larr; Complementos</a>
+            </div>
+        </form>
+    </div>
+</section>

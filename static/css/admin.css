@@ -134,20 +134,6 @@
   color: var(--gris);
 }
 
-/* Filas "Etiqueta ........ valor" del panel de día y del precio */
-.datos-fila {
-  display: flex;
-  justify-content: space-between;
-  padding: var(--esp-2) 0;
-  font-size: 0.8rem;
-}
-.datos-fila--total {
-  font-weight: 600;
-}
-.datos-fila--total strong {
-  font-size: 1.5rem;
-  color: var(--vino);
-}
 .evento {
   padding: var(--esp-3) 0;
   font-size: 0.75rem;
@@ -165,6 +151,139 @@
   margin-bottom: var(--esp-4);
   border-radius: var(--radio-md);
   object-fit: contain;
+}
+
+/* PANEL: piezas añadidas =============================================== */
+.admin__lateral {
+  display: flex;
+  flex-direction: column;
+}
+.admin__salir {
+  margin-top: auto;
+}
+.admin__usuario {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-3);
+}
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--esp-4);
+  margin-bottom: var(--esp-5);
+}
+.resumen__item {
+  display: flex;
+  flex-direction: column;
+  padding: var(--esp-4) var(--esp-5);
+  font-size: 0.8rem;
+  color: var(--gris);
+  background: var(--blanco);
+  border: 1px solid var(--rosa-linea);
+  border-radius: var(--radio-lg);
+}
+.resumen__item:hover {
+  text-decoration: none;
+  border-color: var(--vino);
+}
+.resumen__numero {
+  font-family: var(--fuente-titulos);
+  font-size: 2.4rem;
+  line-height: 1.1;
+  color: var(--vino);
+}
+.filtros {
+  display: flex;
+  gap: var(--esp-3);
+  max-width: 520px;
+  margin-bottom: var(--esp-4);
+}
+.filtros .buscador {
+  flex: 1;
+}
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  margin-bottom: var(--esp-4);
+}
+.pestanas__item {
+  padding: 0.35rem 0.9rem;
+  font-size: 0.78rem;
+  color: var(--gris);
+  text-transform: capitalize;
+  background: var(--blanco);
+  border: 1px solid var(--rosa-linea);
+  border-radius: var(--radio-pill);
+}
+.pestanas__item:hover { text-decoration: none; color: var(--vino); }
+.pestanas__item.activo {
+  color: var(--blanco);
+  background: var(--vino);
+  border-color: var(--vino);
+}
+.tabla__acciones {
+  text-align: right;
+  white-space: nowrap;
+}
+.tabla__acciones a + a {
+  margin-left: var(--esp-3);
+}
+.tabla__borrar {
+  color: var(--error);
+}
+.tabla__foto {
+  display: block;
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: var(--radio-sm);
+}
+.tabla__foto--vacia {
+  background: var(--rosa-fondo);
+}
+.foto-admin--chica {
+  max-width: 180px;
+}
+.horario {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  padding: var(--esp-3) 0;
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--rosa-linea);
+}
+.horario strong { display: block; }
+.horario__acciones {
+  display: flex;
+  gap: var(--esp-2);
+  font-size: 0.75rem;
+}
+.composicion__fila {
+  display: grid;
+  grid-template-columns: 1fr 120px 32px;
+  gap: var(--esp-3);
+  align-items: center;
+  margin-bottom: var(--esp-3);
+}
+.composicion__cabecera {
+  font-size: 0.72rem;
+  color: var(--gris);
+}
+.composicion__quitar {
+  font-size: 1.2rem;
+  color: var(--gris);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.composicion__quitar:hover { color: var(--error); }
+.comentarios {
+  margin: 0;
+  font: 400 0.82rem/1.6 var(--fuente-texto);
+  white-space: pre-wrap;
+  color: var(--carbon);
 }
 
 /* LOGIN ============================================================== */
@@ -185,6 +304,25 @@
   border-radius: var(--radio-lg);
 }
 .login__caja h1 {
+  margin-bottom: var(--esp-1);
+  text-align: center;
+}
+.login__logo {
+  display: block;
+  margin-bottom: var(--esp-4);
+  font-family: var(--fuente-titulos);
+  font-size: 1.6rem;
+  text-align: center;
+}
+.login__texto {
+  margin: 0 auto var(--esp-5);
+  font-size: 0.85rem;
+  color: var(--gris);
+  text-align: center;
+}
+.login__volver {
+  margin: var(--esp-4) 0 0;
+  font-size: 0.8rem;
   text-align: center;
 }
 
@@ -209,5 +347,8 @@
   .admin__logo { margin: 0 var(--esp-3) 0 0; }
   .admin__seccion { display: none; }
   .admin__contenido { padding: var(--esp-4); }
+  .admin__salir { margin-top: 0; }
+  .admin__correo { display: none; }
+  .resumen { grid-template-columns: 1fr; }
   .admin__barra { padding: var(--esp-3) var(--esp-4); }
 }

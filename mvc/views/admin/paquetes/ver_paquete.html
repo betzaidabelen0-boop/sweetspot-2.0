@@ -1,0 +1,40 @@
+$def with (p)
+$var titulo: Paquetes
+$var activo: paquetes
+
+<nav class="migas"><a href="/admin/paquetes">Paquetes</a> / $p['nombre']</nav>
+<div class="admin__titulo">
+    <h1>Paquete $p['nombre']</h1>
+    <div class="admin__acciones">
+        <a class="btn btn--secundario" href="/admin/paquetes">Regresar</a>
+        <a class="btn" href="/admin/paquetes/actualizar?id=$p['id']">Editar</a>
+    </div>
+</div>
+<div class="admin__columnas">
+    <section class="tarjeta">
+        <div class="datos-fila"><span>Precio</span><strong>$$$p['precio_texto'] MXN</strong></div>
+        <div class="datos-fila"><span>Invitados recomendados</span><strong>$(p.get('invitados_recomendados') or '—')</strong></div>
+        <div class="datos-fila"><span>Piezas por invitado</span><strong>$(p.get('piezas_por_invitado') or '—')</strong></div>
+        <div class="datos-fila"><span>Publicación</span><strong>$('Activo' if p.get('disponible') else 'Oculto')</strong></div>
+        <hr class="divisor">
+        <p>$(p.get('descripcion') or 'Sin descripción.')</p>
+        <h2 class="tarjeta__titulo">Composición sugerida</h2>
+        $if p['productos']:
+            <table class="tabla">
+                <thead><tr><th>Producto</th><th>Cantidad</th><th>Importe</th></tr></thead>
+                <tbody>
+                $for f in p['productos']:
+                    <tr><td>$f['nombre']</td><td>$f['cantidad'] piezas</td><td>$$$f['importe_texto']</td></tr>
+                </tbody>
+            </table>
+        $else:
+            <p class="texto-suave">Este paquete no tiene productos asignados.</p>
+    </section>
+    <aside class="tarjeta">
+        <h2 class="tarjeta__titulo">Fotografía</h2>
+        $if p.get('fotografia'):
+            <img class="foto-admin" src="$p['fotografia']" alt="$p['nombre']">
+        $else:
+            <p class="texto-suave">Sin fotografía.</p>
+    </aside>
+</div>

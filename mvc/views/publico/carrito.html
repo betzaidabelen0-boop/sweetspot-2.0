@@ -6,29 +6,42 @@ $var activo: carrito
     <div class="contenedor">
         <header class="pagina__encabezado"><h1>Carrito</h1></header>
 
-        $if datos.productos:
+        $if not datos.vacio:
             <div class="carrito">
                 <div>
+                    $if datos.paquete:
+                        <article class="carrito__item carrito__item--seleccionado">
+                            $if datos.paquete.get('fotografia'):
+                                <img src="$datos.paquete['fotografia']" alt="$datos.paquete['nombre']">
+                            $else:
+                                <div></div>
+                            <div>
+                                <span class="insignia">Paquete</span>
+                                <h3 class="carrito__nombre">$datos.paquete['nombre']</h3>
+                                <p class="carrito__detalle">Para $(datos.paquete.get('invitados_recomendados') or '—') invitados · montaje incluido</p>
+                            </div>
+                            <form class="carrito__derecha" method="post" action="/carrito">
+                                <span class="carrito__importe">$$$datos.paquete['precio_texto']</span>
+                                <button class="carrito__quitar" type="submit" name="accion" value="quitar_paquete">Quitar</button>
+                            </form>
+                        </article>
                     $for p in datos.productos:
-                        $ id_p = p.get('id_producto') or p.get('id')
                         <article class="carrito__item carrito__item--seleccionado">
                             $if p.get('imagen'):
                                 <img src="$p['imagen']" alt="$p['nombre']">
                             $else:
                                 <div></div>
-
                             <div>
                                 <span class="insignia">&#10003; Seleccionado</span>
                                 <h3 class="carrito__nombre">$p['nombre']</h3>
                                 <p class="carrito__detalle">$$$p['precio_texto'] MXN / pieza · Mínimo $p['minimo']</p>
                             </div>
-
                             <form class="carrito__derecha" method="post" action="/carrito">
-                                <input type="hidden" name="id_producto" value="$id_p">
+                                <input type="hidden" name="id_producto" value="$p['id']">
                                 <div class="cantidad">
-                                    <button type="submit" name="accion" value="restar">&minus;</button>
+                                    <button type="submit" name="accion" value="restar" aria-label="Quitar una pieza">&minus;</button>
                                     <span class="cantidad__valor">$p['cantidad']</span>
-                                    <button type="submit" name="accion" value="sumar">+</button>
+                                    <button type="submit" name="accion" value="sumar" aria-label="Agregar una pieza">+</button>
                                 </div>
                                 <span class="carrito__importe">$$$p['subtotal_texto']</span>
                                 <button class="carrito__quitar" type="submit" name="accion" value="quitar">Quitar</button>
@@ -37,37 +50,31 @@ $var activo: carrito
                 </div>
 
                 <aside class="cotizacion">
-                    <p class="sobretitulo">Cotización</p>
-                    <h2 class="cotizacion__titulo">$datos.evento['nombre']</h2>
-                    <p class="cotizacion__datos">
-                        $datos.evento['invitados'] invitados · Estilo $datos.evento['estilo']<br>
-                        $datos.evento['fecha'] · $datos.evento['ciudad']
-                    </p>
+                    <p class="etiqueta">Cotización</p>
+                    <h2 class="cotizacion__titulo">Tu mesa de dulces</h2>
                     <hr>
-                    <div class="cotizacion__linea">
-                        <span>$datos.total_piezas productos</span>
-                        <span>$$$datos.subtotal_texto</span>
-                    </div>
-                    <div class="cotizacion__linea">
-                        <span>Montaje esencial</span>
-                        <span>$$$datos.montaje_texto</span>
-                    </div>
+                    $if datos.paquete:
+                        <div class="cotizacion__linea"><span>Paquete $datos.paquete['nombre']</span><span>$$$datos.paquete['precio_texto']</span></div>
+                    $if datos.productos:
+                        <div class="cotizacion__linea"><span>$datos.total_piezas piezas</span><span>$$$datos.subtotal_texto</span></div>
+                    $if datos.complementos:
+                        <div class="cotizacion__linea"><span>$len(datos.complementos) complementos</span><span>$$$datos.complementos_texto</span></div>
+                    $if datos.montaje:
+                        <div class="cotizacion__linea"><span>Montaje esencial</span><span>$$$datos.montaje_texto</span></div>
                     <hr>
-                    <div class="cotizacion__total">
-                        <span>Total estimado</span>
-                        <strong>$$$datos.total_texto</strong>
-                    </div>
+                    <div class="cotizacion__total"><span>Total estimado</span><strong>$$$datos.total_texto</strong></div>
                 </aside>
             </div>
 
             <div class="acciones-pie">
-                <a class="btn btn--secundario" href="/agendamiento">&larr; Tu evento</a>
+                <a class="btn btn--secundario" href="/productos">&larr; Seguir comprando</a>
                 <a class="btn" href="/complementos">Elegir complementos &rarr;</a>
             </div>
         $else:
             <div class="vacio">
                 <p>Tu carrito está vacío.</p>
                 <a class="btn btn--secundario" href="/productos">Ver productos</a>
+                <a class="btn btn--secundario" href="/paquetes">Ver paquetes</a>
             </div>
     </div>
 </section>

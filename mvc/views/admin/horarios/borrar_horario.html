@@ -1,0 +1,18 @@
+$def with (h)
+$var titulo: Calendario y horarios
+$var activo: horarios
+
+<nav class="migas"><a href="/admin/horarios">Horarios</a> / Eliminar</nav>
+<div class="admin__titulo"><h1>Eliminar horario</h1></div>
+<form class="tarjeta tarjeta--angosta" method="post" action="/admin/horarios/borrar">
+    <input type="hidden" name="csrf" value="$csrf_token()">
+    <input type="hidden" name="id" value="$h['id']">
+    <div class="alerta alerta--aviso">¿Seguro que deseas eliminar este horario? Dejará de ofrecerse a los clientes.</div>
+    <div class="datos-fila"><span>Fecha</span><strong>$h['fecha_texto']</strong></div>
+    <div class="datos-fila"><span>Horario</span><strong>$h['hora_inicio'] – $h['hora_fin']</strong></div>
+    <div class="datos-fila"><span>Pedidos actuales</span><strong>$h['pedidos_actuales'] de $h['capacidad_maxima']</strong></div>
+    <div class="acciones-pie">
+        <button class="btn btn--secundario" type="submit" name="accion" value="cancelar">Cancelar</button>
+        <button class="btn btn--peligro" type="submit" name="accion" value="borrar" data-confirmar="¿Eliminar este horario?">Eliminar</button>
+    </div>
+</form>

@@ -1,0 +1,46 @@
+$def with (reservaciones, estados, estado)
+$var titulo: Reservaciones
+$var activo: reservaciones
+
+<div class="admin__titulo">
+    <div>
+        <h1>Reservaciones</h1>
+        <p class="texto-suave">$len(reservaciones) $('reservación' if len(reservaciones) == 1 else 'reservaciones')$(' · ' + estado if estado else '').</p>
+    </div>
+    <a class="btn" href="/admin/reservaciones/insertar">Nueva reservación +</a>
+</div>
+
+<nav class="pestanas" aria-label="Filtrar por estado">
+    <a class="pestanas__item $('activo' if not estado else '')" href="/admin/reservaciones">Todas</a>
+    $for e in estados:
+        <a class="pestanas__item $('activo' if estado == e else '')" href="/admin/reservaciones?estado=$e">$e</a>
+</nav>
+
+<section class="tarjeta">
+    $if reservaciones:
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead><tr><th>Cliente</th><th>Tipo de evento</th><th>Fecha</th><th>Hora</th><th>Invitados</th><th>Ubicación</th><th>Paquete</th><th>Estado</th><th class="tabla__acciones">Acciones</th></tr></thead>
+                <tbody>
+                $for r in reservaciones:
+                    <tr>
+                        <td><strong>$r['cliente_nombre']</strong><br><span class="texto-suave">$r['cliente_telefono']</span></td>
+                        <td>$r['tipo_evento']</td>
+                        <td>$r['fecha_texto']</td>
+                        <td>$r['hora_inicio']</td>
+                        <td>$(r['num_invitados'] or '—')</td>
+                        <td>$r['ubicacion']</td>
+                        <td>$(r['paquete'] or '—')</td>
+                        <td><span class="estado estado--$r['estado']">$r['estado']</span></td>
+                        <td class="tabla__acciones">
+                            <a href="/admin/reservaciones/ver?id=$r['id']">Ver</a>
+                            <a href="/admin/reservaciones/actualizar?id=$r['id']">Editar</a>
+                            <a class="tabla__borrar" href="/admin/reservaciones/borrar?id=$r['id']">Eliminar</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    $else:
+        <div class="vacio"><p>No hay reservaciones $('con estado ' + estado if estado else 'registradas').</p></div>
+</section>

@@ -1,0 +1,45 @@
+$def with (r)
+$var titulo: Reservaciones
+$var activo: reservaciones
+
+<nav class="migas"><a href="/admin/reservaciones">Reservaciones</a> / Detalle</nav>
+<div class="admin__titulo">
+    <div>
+        <span class="estado estado--$r['estado']">$r['estado']</span>
+        <h1>$(r['nombre_evento'] or r['tipo_evento'] + ' de ' + r['cliente_nombre'])</h1>
+    </div>
+    <div class="admin__acciones">
+        <a class="btn btn--secundario" href="/admin/reservaciones">Regresar</a>
+        <a class="btn" href="/admin/reservaciones/actualizar?id=$r['id']">Editar</a>
+    </div>
+</div>
+<div class="admin__columnas">
+    <section class="tarjeta">
+        <h2 class="tarjeta__titulo">Evento</h2>
+        <div class="datos-fila"><span>Tipo de evento</span><strong>$r['tipo_evento']</strong></div>
+        <div class="datos-fila"><span>Fecha</span><strong>$r['fecha_texto']</strong></div>
+        <div class="datos-fila"><span>Hora</span><strong>$r['hora_inicio']$(' – ' + r['hora_fin'] if r['hora_fin'] else '')</strong></div>
+        <div class="datos-fila"><span>Invitados</span><strong>$(r['num_invitados'] or '—')</strong></div>
+        <div class="datos-fila"><span>Estilo</span><strong>$(r['estilo'] or '—')</strong></div>
+        <div class="datos-fila"><span>Paquete</span><strong>$(r['paquete'] or '—')</strong></div>
+        <h2 class="tarjeta__titulo mt-6">Lugar</h2>
+        <div class="datos-fila"><span>Ubicación</span><strong>$r['ubicacion']</strong></div>
+        <div class="datos-fila"><span>Recinto</span><strong>$(r['recinto'] or '—')</strong></div>
+        <div class="datos-fila"><span>Ciudad / municipio</span><strong>$(r['ciudad'] or '—') · $(r['municipio'] or '—')</strong></div>
+        <div class="datos-fila"><span>Código postal</span><strong>$(r['codigo_postal'] or '—')</strong></div>
+        <div class="datos-fila"><span>Tipo de espacio</span><strong>$(r['tipo_espacio'] or '—')</strong></div>
+        <div class="datos-fila"><span>Referencias</span><strong>$(r['referencias'] or '—')</strong></div>
+        $if r.get('comentarios'):
+            <h2 class="tarjeta__titulo mt-6">Pedido y comentarios</h2>
+            <pre class="comentarios">$r['comentarios']</pre>
+    </section>
+    <aside class="tarjeta">
+        <h2 class="tarjeta__titulo">Cliente</h2>
+        <div class="datos-fila"><span>Nombre</span><strong>$r['cliente_nombre']</strong></div>
+        <div class="datos-fila"><span>Teléfono</span><strong><a href="tel:$r['cliente_telefono']">$r['cliente_telefono']</a></strong></div>
+        <div class="datos-fila"><span>Correo</span><strong>$(r['cliente_correo'] or '—')</strong></div>
+        <hr class="divisor">
+        <div class="datos-fila datos-fila--total"><span>Total estimado</span><strong>$$$r['total_texto']</strong></div>
+        <a class="btn btn--peligro btn--bloque mt-4" href="/admin/reservaciones/borrar?id=$r['id']">Eliminar reservación</a>
+    </aside>
+</div>

@@ -1,0 +1,38 @@
+$def with (u, errores, roles, nuevo)
+$var titulo: Usuarios
+$var activo: usuarios
+
+<nav class="migas"><a href="/admin/usuarios">Usuarios</a> / $('Agregar' if nuevo else 'Editar')</nav>
+<div class="admin__titulo"><h1>$('Agregar usuario' if nuevo else 'Editar usuario')</h1></div>
+
+<form class="tarjeta tarjeta--angosta" method="post" action="/admin/usuarios/$('insertar' if nuevo else 'actualizar')" novalidate>
+    <input type="hidden" name="csrf" value="$csrf_token()">
+    <input type="hidden" name="id" value="$u.get('id', '')">
+    $if errores:
+        <div class="alerta alerta--error" role="alert"><strong>Revise los siguientes datos:</strong>
+            <ul class="alerta__lista">
+            $for e in errores:
+                <li>$e</li>
+            </ul>
+        </div>
+    <div class="campo">
+        <label for="email">Correo <span class="obligatorio">*</span></label>
+        <input type="email" id="email" name="email" value="$u.get('email', '')" required>
+    </div>
+    <div class="campo">
+        <label for="password">Contraseña $:('<span class="obligatorio">*</span>' if nuevo else '')</label>
+        <input type="password" id="password" name="password" minlength="8" autocomplete="new-password" $('required' if nuevo else '')>
+        <span class="campo__ayuda">$('Mínimo 8 caracteres.' if nuevo else 'Déjala vacía para conservar la actual.')</span>
+    </div>
+    <div class="campo">
+        <label for="rol">Rol</label>
+        <select id="rol" name="rol">
+            $for rol in roles:
+                <option value="$rol" $('selected' if u.get('rol', 'admin') == rol else '')>$rol</option>
+        </select>
+    </div>
+    <div class="acciones-pie">
+        <button class="btn btn--secundario" type="submit" name="accion" value="cancelar" formnovalidate>Cancelar</button>
+        <button class="btn" type="submit" name="accion" value="guardar">$('Agregar usuario' if nuevo else 'Guardar cambios')</button>
+    </div>
+</form>

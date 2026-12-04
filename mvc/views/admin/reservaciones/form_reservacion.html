@@ -1,0 +1,145 @@
+$def with (r, o, errores, nuevo)
+$var titulo: Reservaciones
+$var activo: reservaciones
+
+<form method="post" action="/admin/reservaciones/$('insertar' if nuevo else 'actualizar')" novalidate>
+    <input type="hidden" name="csrf" value="$csrf_token()">
+    <input type="hidden" name="id" value="$r.get('id', '')">
+    <nav class="migas"><a href="/admin/reservaciones">Reservaciones</a> / $('Nueva' if nuevo else 'Editar')</nav>
+    <div class="admin__titulo">
+        <h1>$('Nueva reservación' if nuevo else 'Editar reservación')</h1>
+        <div class="admin__acciones">
+            <button class="btn btn--secundario" type="submit" name="accion" value="cancelar" formnovalidate>Cancelar</button>
+            <button class="btn" type="submit" name="accion" value="guardar">$('Registrar reservación' if nuevo else 'Guardar cambios')</button>
+        </div>
+    </div>
+    $if errores:
+        <div class="alerta alerta--error" role="alert"><strong>Revise los siguientes datos:</strong>
+            <ul class="alerta__lista">
+            $for e in errores:
+                <li>$e</li>
+            </ul>
+        </div>
+    <div class="admin__columnas">
+        <div>
+            <section class="tarjeta">
+                <h2 class="tarjeta__titulo">Cliente</h2>
+                <div class="campo">
+                    <label for="cliente_nombre">Nombre <span class="obligatorio">*</span></label>
+                    <input type="text" id="cliente_nombre" name="cliente_nombre" value="$(r.get('cliente_nombre') or '')" required>
+                </div>
+                <div class="formulario__fila">
+                    <div class="campo">
+                        <label for="cliente_telefono">Teléfono <span class="obligatorio">*</span></label>
+                        <input type="tel" id="cliente_telefono" name="cliente_telefono" value="$(r.get('cliente_telefono') or '')" required>
+                    </div>
+                    <div class="campo">
+                        <label for="cliente_correo">Correo</label>
+                        <input type="email" id="cliente_correo" name="cliente_correo" value="$(r.get('cliente_correo') or '')">
+                    </div>
+                </div>
+            </section>
+            <section class="tarjeta">
+                <h2 class="tarjeta__titulo">Evento</h2>
+                <div class="formulario__fila">
+                    <div class="campo">
+                        <label for="tipo_evento">Tipo de evento <span class="obligatorio">*</span></label>
+                        <select id="tipo_evento" name="tipo_evento" required>
+                            <option value="">Seleccione…</option>
+                            $for t in o['tipos']:
+                                <option $('selected' if r.get('tipo_evento') == t else '')>$t</option>
+                            $if r.get('tipo_evento') and r.get('tipo_evento') not in o['tipos']:
+                                <option selected>$r['tipo_evento']</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="nombre_evento">Nombre del evento</label>
+                        <input type="text" id="nombre_evento" name="nombre_evento" value="$(r.get('nombre_evento') or '')" placeholder="Ej. Cumpleaños de Valeria">
+                    </div>
+                </div>
+                <div class="formulario__fila">
+                    <div class="campo">
+                        <label for="fecha_evento">Fecha <span class="obligatorio">*</span></label>
+                        <input type="date" id="fecha_evento" name="fecha_evento" value="$(r.get('fecha_evento') or '')" required>
+                    </div>
+                    <div class="campo">
+                        <label for="num_invitados">Número de invitados <span class="obligatorio">*</span></label>
+                        <input type="number" id="num_invitados" name="num_invitados" min="1" value="$(r.get('num_invitados') or '')" required>
+                    </div>
+                </div>
+                <div class="formulario__fila">
+                    <div class="campo">
+                        <label for="hora_inicio">Hora de inicio <span class="obligatorio">*</span></label>
+                        <input type="time" id="hora_inicio" name="hora_inicio" value="$(r.get('hora_inicio') or '')" required>
+                    </div>
+                    <div class="campo">
+                        <label for="hora_fin">Hora de fin</label>
+                        <input type="time" id="hora_fin" name="hora_fin" value="$(r.get('hora_fin') or '')">
+                    </div>
+                </div>
+                <div class="formulario__fila">
+                    <div class="campo">
+                        <label for="estilo">Estilo</label>
+                        <select id="estilo" name="estilo">
+                            <option value="">Sin definir</option>
+                            $for t in o['estilos']:
+                                <option $('selected' if r.get('estilo') == t else '')>$t</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="paquete_id">Paquete</label>
+                        <select id="paquete_id" name="paquete_id">
+                            <option value="">Sin paquete</option>
+                            $for p in o['paquetes']:
+                                <option value="$p['id']" $('selected' if r.get('paquete_id') == p['id'] else '')>$p['nombre']</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+            <section class="tarjeta">
+                <h2 class="tarjeta__titulo">Lugar</h2>
+                <div class="campo">
+                    <label for="ubicacion">Dirección completa <span class="obligatorio">*</span></label>
+                    <input type="text" id="ubicacion" name="ubicacion" value="$(r.get('ubicacion') or '')" required>
+                </div>
+                <div class="formulario__fila">
+                    <div class="campo"><label for="recinto">Recinto</label><input type="text" id="recinto" name="recinto" value="$(r.get('recinto') or '')"></div>
+                    <div class="campo"><label for="codigo_postal">Código postal</label><input type="text" id="codigo_postal" name="codigo_postal" value="$(r.get('codigo_postal') or '')"></div>
+                </div>
+                <div class="formulario__fila">
+                    <div class="campo"><label for="ciudad">Ciudad</label><input type="text" id="ciudad" name="ciudad" value="$(r.get('ciudad') or '')"></div>
+                    <div class="campo"><label for="municipio">Municipio / alcaldía</label><input type="text" id="municipio" name="municipio" value="$(r.get('municipio') or '')"></div>
+                </div>
+                <div class="campo">
+                    <label for="tipo_espacio">Tipo de espacio</label>
+                    <select id="tipo_espacio" name="tipo_espacio">
+                        <option value="">Sin definir</option>
+                        $for t in o['espacios']:
+                            <option $('selected' if r.get('tipo_espacio') == t else '')>$t</option>
+                    </select>
+                </div>
+                <div class="campo"><label for="referencias">Referencias</label><textarea id="referencias" name="referencias">$(r.get('referencias') or '')</textarea></div>
+            </section>
+        </div>
+        <aside>
+            <section class="tarjeta">
+                <h2 class="tarjeta__titulo">Seguimiento</h2>
+                <div class="campo">
+                    <label for="estado">Estado</label>
+                    <select id="estado" name="estado">
+                        $for e in o['estados']:
+                            <option value="$e" $('selected' if r.get('estado', 'pendiente') == e else '')>$e</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="total_estimado">Total estimado (MXN)</label>
+                    <input type="number" id="total_estimado" name="total_estimado" min="0" step="0.01" value="$(r.get('total_estimado') if r.get('total_estimado') is not None else '')">
+                </div>
+                <div class="campo">
+                    <label for="comentarios">Pedido y comentarios</label>
+                    <textarea id="comentarios" name="comentarios" rows="8">$(r.get('comentarios') or '')</textarea>
+                </div>
+            </section>
+        </aside>
+    </div>
+</form>

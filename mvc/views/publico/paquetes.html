@@ -1,0 +1,39 @@
+$def with (paquetes)
+$var titulo: Paquetes
+$var activo: paquetes
+
+<section class="pagina">
+    <div class="contenedor">
+        <nav class="migas"><a href="/">Inicio</a> / Servicios y paquetes</nav>
+        <div class="pagina__encabezado">
+            <h1>Paquetes</h1>
+            <p class="subtitulo">Parte de una de nuestras mesas armadas y personalízala a tu gusto.</p>
+        </div>
+        $if paquetes:
+            <div class="grid grid--3">
+                $for p in paquetes:
+                    <article class="paquete">
+                        $if p.get('fotografia'):
+                            <img class="paquete__imagen" src="$p['fotografia']" alt="Mesa del paquete $p['nombre']">
+                        <div class="paquete__cuerpo">
+                            <h2 class="paquete__nombre">$p['nombre']</h2>
+                            $if p.get('descripcion'):
+                                <p class="paquete__descripcion">$p['descripcion']</p>
+                            <p class="precio paquete__precio">$$$p['precio_texto']</p>
+                            <p class="paquete__resumen">
+                                $if p.get('invitados_recomendados'):
+                                    Hasta $p['invitados_recomendados'] invitados
+                                $if p.get('piezas_por_invitado'):
+                                    · $p['piezas_por_invitado'] piezas por invitado
+                            </p>
+                            <a class="btn btn--secundario" href="/detalle_paquete?id=$p['id']">Conocer $p['nombre'] &rarr;</a>
+                        </div>
+                    </article>
+            </div>
+        $else:
+            <div class="vacio">
+                <p>Muy pronto publicaremos nuestros paquetes.</p>
+                <a class="btn btn--secundario" href="/productos">Armar mi mesa con productos</a>
+            </div>
+    </div>
+</section>

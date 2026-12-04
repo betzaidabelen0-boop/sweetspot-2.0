@@ -1,0 +1,53 @@
+$def with (productos, buscar)
+$var titulo: Productos
+$var activo: productos
+
+<div class="admin__titulo">
+    <div>
+        <h1>Productos</h1>
+        <p class="texto-suave">$len(productos) productos en el catálogo.</p>
+    </div>
+    <a class="btn" href="/admin/productos/insertar">Nuevo producto +</a>
+</div>
+
+<form class="filtros" method="get" action="/admin/productos">
+    <div class="buscador"><input type="search" name="q" value="$buscar" placeholder="Buscar por nombre" aria-label="Buscar producto"></div>
+    <button class="btn btn--secundario" type="submit">Buscar</button>
+</form>
+
+<section class="tarjeta">
+    $if productos:
+        <div class="tabla-contenedor">
+            <table class="tabla">
+                <thead><tr><th>Foto</th><th>Nombre</th><th>Categoría</th><th>Medidas / cantidad</th><th>Precio</th><th>Publicación</th><th class="tabla__acciones">Acciones</th></tr></thead>
+                <tbody>
+                $for p in productos:
+                    <tr>
+                        <td>
+                            $if p.get('fotografia'):
+                                <img class="tabla__foto" src="$p['fotografia']" alt="">
+                            $else:
+                                <span class="tabla__foto tabla__foto--vacia"></span>
+                        </td>
+                        <td><strong>$p['nombre']</strong></td>
+                        <td>$p['categoria']</td>
+                        <td>$(p.get('medidas_cantidad') or '—')</td>
+                        <td>$$$p['precio_texto']</td>
+                        <td>
+                            $if p.get('disponible'):
+                                <span class="insignia insignia--exito">Activo</span>
+                            $else:
+                                <span class="insignia insignia--suave">Oculto</span>
+                        </td>
+                        <td class="tabla__acciones">
+                            <a href="/admin/productos/ver?id=$p['id']">Ver</a>
+                            <a href="/admin/productos/actualizar?id=$p['id']">Editar</a>
+                            <a class="tabla__borrar" href="/admin/productos/borrar?id=$p['id']">Eliminar</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    $else:
+        <div class="vacio"><p>No hay productos que coincidan.</p></div>
+</section>

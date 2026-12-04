@@ -1,0 +1,23 @@
+$def with (r)
+$var titulo: Reservación registrada
+$var activo: agendamiento
+
+<section class="pagina">
+    <div class="contenedor">
+        <div class="resultado resultado--exito">
+            <span class="resultado__icono" aria-hidden="true">✓</span>
+            <h1>¡Reservación registrada!</h1>
+            <p>Gracias, $r['cliente_nombre']. Apartamos su fecha y le llamaremos al $r['cliente_telefono'] para confirmar los detalles.</p>
+        </div>
+        <section class="tarjeta tarjeta--angosta">
+            <span class="estado estado--$r['estado']">$r['estado']</span>
+            <h2 class="tarjeta__titulo mt-4">$(r['nombre_evento'] or r['tipo_evento'])</h2>
+            <div class="datos-fila"><span>Fecha</span><strong>$r['fecha_texto']</strong></div>
+            <div class="datos-fila"><span>Horario</span><strong>$r['hora_inicio']$(' – ' + r['hora_fin'] if r['hora_fin'] else '') h</strong></div>
+            <div class="datos-fila"><span>Invitados</span><strong>$r['num_invitados']</strong></div>
+            <div class="datos-fila"><span>Lugar</span><strong>$r['ubicacion']</strong></div>
+            <div class="datos-fila datos-fila--total"><span>Total estimado</span><strong>$$$r['total_texto']</strong></div>
+            <div class="acciones-pie"><a class="btn btn--secundario" href="/">Volver al inicio</a><a class="btn" href="/productos">Ver más productos</a></div>
+        </section>
+    </div>
+</section>

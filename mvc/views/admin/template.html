@@ -1,0 +1,54 @@
+$def with (content)
+$ activo = content.get('activo', '')
+$ usuario = usuario_actual()
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>$content.get('titulo', 'Panel') | SweetsPot admin</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="stylesheet" href="/static/css/componentes.css">
+    <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body>
+<div class="admin">
+    <aside class="admin__lateral">
+        <a class="admin__logo" href="/admin">SweetsPot</a>
+        <p class="admin__seccion">Administración</p>
+        <nav aria-label="Panel">
+            <a class="admin__enlace $('activo' if activo == 'inicio' else '')" href="/admin">Inicio</a>
+            <a class="admin__enlace $('activo' if activo == 'reservaciones' else '')" href="/admin/reservaciones">Reservaciones</a>
+            <a class="admin__enlace $('activo' if activo == 'horarios' else '')" href="/admin/horarios">Calendario y horarios</a>
+            <a class="admin__enlace $('activo' if activo == 'productos' else '')" href="/admin/productos">Productos</a>
+            <a class="admin__enlace $('activo' if activo == 'paquetes' else '')" href="/admin/paquetes">Paquetes</a>
+            <a class="admin__enlace $('activo' if activo == 'usuarios' else '')" href="/admin/usuarios">Usuarios</a>
+        </nav>
+        <a class="admin__enlace admin__salir" href="/cerrar_sesion">Cerrar sesión</a>
+    </aside>
+
+    <div class="admin__principal">
+        <header class="admin__barra">
+            <span>SweetsPot / $content.get('titulo', 'Panel')</span>
+            <span class="admin__usuario">
+                <span class="admin__correo">$usuario['email']</span>
+                <span class="avatar" aria-hidden="true">$iniciales(usuario['email'])</span>
+            </span>
+        </header>
+        <main class="admin__contenido">
+            $:content
+        </main>
+    </div>
+</div>
+<script>
+// Confirmación extra para los botones que borran (RF-04, RF-08, RF-12, RF-16, RF-20)
+document.querySelectorAll('[data-confirmar]').forEach(function (boton) {
+    boton.addEventListener('click', function (e) {
+        if (!confirm(boton.dataset.confirmar)) { e.preventDefault(); }
+    });
+});
+</script>
+</body>
+</html>
