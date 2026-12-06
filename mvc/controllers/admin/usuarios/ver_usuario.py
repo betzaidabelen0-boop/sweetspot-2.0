@@ -4,7 +4,7 @@ from typing import Any
 
 import web
 
-from mvc.controllers.admin.base import fecha_corta, mensaje, render, requiere_sesion
+from mvc.controllers.admin.base import fecha_corta, mensaje, render, requiere_admin
 from mvc.models.model_usuarios import ModelUsuarios
 
 logger = logging.getLogger(__name__)
@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 class VerUsuario:
 
     def GET(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         usuario = ModelUsuarios().buscar(web.input(id="").id)
         if usuario is None:
             return mensaje("Usuario no encontrado", "El enlace no es válido o el usuario ya no existe.",

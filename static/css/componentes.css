@@ -606,3 +606,35 @@ input[type="radio"] {
   gap: var(--esp-1);
   font-size: 0.85rem;
 }
+
+/* Campo de contraseña con botón de ojo (static/js/password.js) */
+.password {
+  position: relative;
+}
+.password input {
+  padding-right: 2.8rem;
+}
+.password__ver {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  color: var(--gris);
+  background: none;
+  border: 0;
+  border-radius: var(--radio-sm);
+  cursor: pointer;
+}
+.password__ver:hover,
+.password__ver[aria-pressed="true"] {
+  color: var(--vino);
+}
+.password__ver:focus-visible {
+  outline: 2px solid var(--vino);
+  outline-offset: 1px;
+}

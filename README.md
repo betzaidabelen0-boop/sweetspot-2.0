@@ -32,6 +32,16 @@ Aplicación web para cotizar y reservar mesas de dulces. Python + web.py (patró
 
 Para comprobar la conexión con cada tabla: `python -m database.probar`.
 
+## Roles y recuperación de contraseña
+
+- **admin**: todo el panel, incluido «Usuarios». **empleado**: todo menos «Usuarios» (recibe 403 si entra por el enlace).
+- **Recuperar contraseña** (`/recuperar_password`): manda al correo una contraseña temporal de un solo uso (30 min);
+  al entrar con ella el sistema obliga a crear una nueva. La contraseña anterior sigue sirviendo hasta que se cambie.
+  1. Ejecuta una vez `database/migracion_recuperar_password.sql` en Supabase → SQL Editor.
+  2. Crea una cuenta gratis en [Brevo](https://www.brevo.com) (300 correos/día), verifica tu correo en
+     *Senders* y crea una llave en *SMTP & API → API Keys*.
+  3. Agrega `BREVO_API_KEY` y `CORREO_REMITENTE` (el correo verificado) al `.env` y a Render → Environment.
+
 ## Estructura
 
 ```

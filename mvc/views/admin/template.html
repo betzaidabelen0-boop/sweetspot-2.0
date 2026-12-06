@@ -24,7 +24,9 @@ $ usuario = usuario_actual()
             <a class="admin__enlace $('activo' if activo == 'horarios' else '')" href="/admin/horarios">Calendario y horarios</a>
             <a class="admin__enlace $('activo' if activo == 'productos' else '')" href="/admin/productos">Productos</a>
             <a class="admin__enlace $('activo' if activo == 'paquetes' else '')" href="/admin/paquetes">Paquetes</a>
-            <a class="admin__enlace $('activo' if activo == 'usuarios' else '')" href="/admin/usuarios">Usuarios</a>
+            $if es_admin():
+                <a class="admin__enlace $('activo' if activo == 'usuarios' else '')" href="/admin/usuarios">Usuarios</a>
+            <a class="admin__enlace $('activo' if activo == 'password' else '')" href="/admin/cambiar_password">Cambiar contraseña</a>
         </nav>
         <a class="admin__enlace admin__salir" href="/cerrar_sesion">Cerrar sesión</a>
     </aside>
@@ -34,6 +36,7 @@ $ usuario = usuario_actual()
             <span>SweetsPot / $content.get('titulo', 'Panel')</span>
             <span class="admin__usuario">
                 <span class="admin__correo">$usuario['email']</span>
+                <span class="admin__rol">$usuario['rol']</span>
                 <span class="avatar" aria-hidden="true">$iniciales(usuario['email'])</span>
             </span>
         </header>
@@ -50,5 +53,6 @@ document.querySelectorAll('[data-confirmar]').forEach(function (boton) {
     });
 });
 </script>
+<script src="/static/js/password.js"></script>
 </body>
 </html>
