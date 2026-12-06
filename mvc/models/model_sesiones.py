@@ -46,3 +46,10 @@ class ModelSesiones(ModelBase):
             self.supabase.table("sesiones_abiertas").delete().lt("expira", ahora).execute()
         except Exception as error:
             logger.error("ERROR 603: %s", error)
+
+    def cerrar_de_usuario(self, usuario_id: int) -> None:
+        """Borra todas las sesiones de un usuario (cuando cambia su rol o su contraseña)."""
+        try:
+            self.supabase.table("sesiones_abiertas").delete().eq("usuario_id", usuario_id).execute()
+        except Exception as error:
+            logger.error("ERROR 604: %s", error)

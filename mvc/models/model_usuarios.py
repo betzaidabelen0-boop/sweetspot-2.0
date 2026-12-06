@@ -1,5 +1,7 @@
 """Modelo de la tabla usuarios (RF-01 a RF-04) y validación de credenciales (login)."""
 import logging
+import secrets
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from mvc.models.model_base import ModelBase, hash_password, verificar_password
@@ -7,6 +9,10 @@ from mvc.models.model_base import ModelBase, hash_password, verificar_password
 logger = logging.getLogger(__name__)
 
 ROLES = ("admin", "empleado")
+
+# Contraseña temporal para recuperar el acceso (sin letras que se confunden: 0/O, 1/l/I)
+ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"
+VIGENCIA_TEMPORAL = timedelta(minutes=30)
 
 
 class ModelUsuarios(ModelBase):
@@ -72,13 +78,58 @@ class ModelUsuarios(ModelBase):
             return False
 
     def autenticar(self, email: str, password: str) -> dict[str, Any] | None:
-        """RF01: regresa el usuario si el correo y la contraseña coinciden."""
+        """RF01: regresa el usuario si el correo y la contraseña (normal o temporal vigente) coinciden.
+
+        "temporal": True indica que entró con la contraseña que se le mandó por correo.
+        """
         try:
-            registros = self.supabase.table("usuarios").select("id, email, rol, password_hash").ilike("email", email.strip()).execute().data or []
+            # select("*"): funciona aunque aún no se hayan agregado las columnas de la contraseña temporal
+            registros = self.supabase.table("usuarios").select("*").ilike("email", email.strip()).execute().data or []
             for registro in registros:
+                usuario = {"id": registro["id"], "email": registro["email"], "rol": registro["rol"], "temporal": False}
                 if verificar_password(password, registro.get("password_hash")):
-                    return {"id": registro["id"], "email": registro["email"], "rol": registro["rol"]}
+                    return usuario
+                expira = registro.get("temporal_expira")
+                if expira and datetime.fromisoformat(expira) > datetime.now(timezone.utc) \
+                        and verificar_password(password, registro.get("password_temporal_hash")):
+                    self.supabase.table("usuarios").update({"password_temporal_hash": None, "temporal_expira": None}) \
+                        .eq("id", registro["id"]).execute()
+                    usuario["temporal"] = True
+                    return usuario
             return None
         except Exception as error:
             logger.error("ERROR 507: %s", error)
             return None
+
+    def generar_temporal(self, email: str) -> str | None:
+        """Recuperación de contraseña: guarda el hash de una contraseña temporal (30 min) y la regresa.
+
+        La contraseña actual NO se borra: si alguien pide la recuperación de un correo ajeno,
+        el dueño puede seguir entrando con la suya.
+        """
+        try:
+            registros = self.supabase.table("usuarios").select("*").ilike("email", email.strip()).execute().data or []
+            if not registros:
+                return None
+            registro = registros[0]
+            expira = registro.get("temporal_expira")
+            # Evita mandar correos en ráfaga: una contraseña temporal cada 2 minutos como máximo
+            if expira and datetime.fromisoformat(expira) - VIGENCIA_TEMPORAL > datetime.now(timezone.utc) - timedelta(minutes=2):
+                return None
+            temporal = "".join(secrets.choice(ALFABETO) for _ in range(10))
+            datos = {"password_temporal_hash": hash_password(temporal),
+                     "temporal_expira": (datetime.now(timezone.utc) + VIGENCIA_TEMPORAL).isoformat()}
+            self.supabase.table("usuarios").update(datos).eq("id", registro["id"]).execute()
+            return temporal
+        except Exception as error:
+            logger.error("ERROR 508: %s", error)
+            return None
+
+    def cambiar_password(self, id_usuario: int, password: str) -> bool:
+        """El usuario cambia su propia contraseña (después de entrar con la temporal o cuando quiera)."""
+        try:
+            datos = {"password_hash": hash_password(password)}
+            return bool(self.supabase.table("usuarios").update(datos).eq("id", int(id_usuario)).execute().data)
+        except Exception as error:
+            logger.error("ERROR 509: %s", error)
+            return False

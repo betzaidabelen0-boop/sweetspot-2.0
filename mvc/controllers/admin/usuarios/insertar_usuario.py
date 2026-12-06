@@ -4,7 +4,7 @@ from typing import Any
 
 import web
 
-from mvc.controllers.admin.base import mensaje, render, requiere_sesion, validar_csrf
+from mvc.controllers.admin.base import mensaje, render, requiere_admin, validar_csrf
 from mvc.controllers.admin.usuarios.validar_usuario import validar
 from mvc.models.model_usuarios import ROLES, ModelUsuarios
 
@@ -14,11 +14,11 @@ logger = logging.getLogger(__name__)
 class InsertarUsuario:
 
     def GET(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         return render.usuarios.form_usuario({"email": "", "rol": "admin", "id": ""}, [], ROLES, True)
 
     def POST(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         entrada = web.input(email="", password="", rol="admin", csrf="", accion="")
         validar_csrf(entrada)
         if entrada.accion == "cancelar":

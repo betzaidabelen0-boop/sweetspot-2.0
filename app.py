@@ -19,6 +19,8 @@ from mvc.controllers.publico.no_encontrado import pagina_no_encontrada
 from mvc.controllers.admin.login import Login
 from mvc.controllers.admin.cerrar_sesion import CerrarSesion
 from mvc.controllers.admin.index import AdminIndex
+from mvc.controllers.admin.recuperar_password import RecuperarPassword
+from mvc.controllers.admin.cambiar_password import CambiarPassword
 
 # Módulos del administrador (controladores de acción única)
 from mvc.controllers.admin.usuarios.lista_usuarios import ListaUsuarios
@@ -46,6 +48,7 @@ from mvc.controllers.admin.reservaciones.ver_reservacion import VerReservacion
 from mvc.controllers.admin.reservaciones.insertar_reservacion import InsertarReservacion
 from mvc.controllers.admin.reservaciones.actualizar_reservacion import ActualizarReservacion
 from mvc.controllers.admin.reservaciones.borrar_reservacion import BorrarReservacion
+from mvc.controllers.admin.reservaciones.estado_reservacion import EstadoReservacion
 
 logging.basicConfig(
     filename="app.log",
@@ -76,9 +79,11 @@ urls = (
     # Módulo 1: autenticación
     '/login', 'Login',
     '/cerrar_sesion', 'CerrarSesion',
+    '/recuperar_password', 'RecuperarPassword',
 
     # Panel (todas validan la sesión contra sesiones_abiertas)
     '/admin/?', 'AdminIndex',
+    '/admin/cambiar_password', 'CambiarPassword',
     '/admin/usuarios/?', 'ListaUsuarios',
     '/admin/usuarios/ver', 'VerUsuario',
     '/admin/usuarios/insertar', 'InsertarUsuario',
@@ -104,6 +109,7 @@ urls = (
     '/admin/reservaciones/insertar', 'InsertarReservacion',
     '/admin/reservaciones/actualizar', 'ActualizarReservacion',
     '/admin/reservaciones/borrar', 'BorrarReservacion',
+    '/admin/reservaciones/estado', 'EstadoReservacion',
 )
 
 app = web.application(urls, globals())
@@ -126,7 +132,8 @@ web.config.session_parameters.update({
 if web.config.get("_session") is None:
     web.config._session = web.session.Session(app, web.session.DiskStore("sesiones"),
                                               initializer={"token": None, "email": None, "rol": None,
-                                                           "usuario_id": None, "csrf": None})
+                                                           "usuario_id": None, "csrf": None,
+                                                           "debe_cambiar": False})
 
 
 def cabeceras_seguridad(manejador):
@@ -138,7 +145,7 @@ def cabeceras_seguridad(manejador):
     web.header("X-Frame-Options", "DENY")
     web.header("X-Content-Type-Options", "nosniff")
     web.header("Referrer-Policy", "same-origin")
-    if web.ctx.path.startswith("/admin") or web.ctx.path == "/login":
+    if web.ctx.path.startswith("/admin") or web.ctx.path in ("/login", "/recuperar_password"):
         web.header("Cache-Control", "no-store")
     return resultado
 

@@ -4,7 +4,7 @@ from typing import Any
 
 import web
 
-from mvc.controllers.admin.base import fecha_corta, mensaje, render, requiere_sesion, sesion, validar_csrf
+from mvc.controllers.admin.base import fecha_corta, mensaje, render, requiere_admin, sesion, validar_csrf
 from mvc.models.model_base import validar_hash
 from mvc.models.model_usuarios import ModelUsuarios
 
@@ -19,7 +19,7 @@ def no_encontrado() -> Any:
 class BorrarUsuario:
 
     def GET(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         usuario = ModelUsuarios().buscar(web.input(id="").id)
         if usuario is None:
             return no_encontrado()
@@ -28,7 +28,7 @@ class BorrarUsuario:
         return render.usuarios.borrar_usuario(usuario)
 
     def POST(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         entrada = web.input(id="", csrf="", accion="")
         validar_csrf(entrada)
         if entrada.accion == "cancelar":

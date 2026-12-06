@@ -2,7 +2,7 @@
 import logging
 from typing import Any
 
-from mvc.controllers.admin.base import fecha_corta, render, requiere_sesion
+from mvc.controllers.admin.base import fecha_corta, render, requiere_admin
 from mvc.models.model_usuarios import ModelUsuarios
 
 logger = logging.getLogger(__name__)
@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 class ListaUsuarios:
 
     def GET(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         try:
             usuarios = ModelUsuarios().listar()
             for u in usuarios:

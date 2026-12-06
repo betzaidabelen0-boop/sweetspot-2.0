@@ -352,3 +352,24 @@
   .resumen { grid-template-columns: 1fr; }
   .admin__barra { padding: var(--esp-3) var(--esp-4); }
 }
+
+/* Enlaces bajo el formulario de login y rol en la barra superior */
+.login__olvide {
+  margin: calc(var(--esp-2) * -1) 0 var(--esp-4);
+  font-size: 0.8rem;
+  text-align: right;
+}
+.admin__rol {
+  padding: 0.1rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--vino);
+  text-transform: capitalize;
+  background: var(--crema);
+  border: 1px solid var(--rosa-linea);
+  border-radius: 999px;
+}
+.admin__acciones form {
+  display: flex;
+  gap: var(--esp-2);
+}

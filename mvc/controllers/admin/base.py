@@ -20,7 +20,12 @@ def sesion() -> Any:
 
 
 def usuario_actual() -> dict[str, Any]:
-    return {"email": sesion().get("email") or "", "rol": sesion().get("rol") or ""}
+    return {"email": sesion().get("email") or "", "rol": sesion().get("rol") or "",
+            "usuario_id": sesion().get("usuario_id")}
+
+
+def es_admin() -> bool:
+    return sesion().get("rol") == "admin"
 
 
 def csrf_token() -> str:
@@ -35,7 +40,7 @@ def iniciales(email: str) -> str:
 
 
 render = web.template.render("mvc/views/admin", base="template", globals={
-    "usuario_actual": usuario_actual, "csrf_token": csrf_token, "iniciales": iniciales, "str": str,
+    "usuario_actual": usuario_actual, "es_admin": es_admin, "csrf_token": csrf_token, "iniciales": iniciales, "str": str,
 })
 render_simple = web.template.render("mvc/views/admin", globals={"csrf_token": csrf_token})
 
@@ -45,11 +50,26 @@ def requiere_sesion() -> dict[str, Any]:
     try:
         token = sesion().get("token")
         if token and ModelSesiones().validar(token):
+            # Entró con una contraseña temporal: solo puede ir a cambiarla.
+            if sesion().get("debe_cambiar") and web.ctx.path != "/admin/cambiar_password":
+                raise web.seeother("/admin/cambiar_password")
             return usuario_actual()
+    except web.HTTPError:
+        raise
     except Exception as error:
         logger.error("ERROR 1001: %s", error)
     sesion().kill()
     raise web.seeother("/login")
+
+
+def requiere_admin() -> dict[str, Any]:
+    """Solo el rol «admin» gestiona usuarios; el rol «empleado» ve un aviso de acceso restringido."""
+    usuario = requiere_sesion()
+    if usuario["rol"] != "admin":
+        logger.warning("ERROR 1003: %s intentó entrar a %s sin permiso", usuario["email"], web.ctx.path)
+        raise web.forbidden(str(mensaje("Acceso restringido", "Tu rol no tiene permiso para esta sección.",
+                                        "/admin", "Regresar al inicio", "error")))
+    return usuario
 
 
 def validar_csrf(entrada: Any) -> None:

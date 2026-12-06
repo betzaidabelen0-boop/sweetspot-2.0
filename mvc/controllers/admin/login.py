@@ -35,10 +35,11 @@ class Login:
             sesion().email = usuario["email"]
             sesion().rol = usuario["rol"]
             sesion().usuario_id = usuario["id"]
-            logger.info("Inicio de sesión: %s", usuario["email"])
+            sesion().debe_cambiar = usuario["temporal"]
+            logger.info("Inicio de sesión: %s%s", usuario["email"], " (contraseña temporal)" if usuario["temporal"] else "")
         except web.HTTPError:
             raise
         except Exception as error:
             logger.error("ERROR 1101: %s", error)
             return render_simple.login({"error": MENSAJE_ERROR, "email": ""})
-        raise web.seeother("/admin")
+        raise web.seeother("/admin/cambiar_password" if sesion().get("debe_cambiar") else "/admin")

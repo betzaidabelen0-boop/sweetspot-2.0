@@ -56,6 +56,8 @@ create table if not exists public.usuarios (
     email          text        not null,
     password_hash  text        not null,
     rol            text        not null default 'admin' check (rol in ('admin', 'empleado')),
+    password_temporal_hash  text,          -- recuperación de contraseña (vigencia 30 min)
+    temporal_expira         timestamptz,
     created_at     timestamptz not null default now()
 );
 create unique index if not exists usuarios_email_unico on public.usuarios (lower(email));
