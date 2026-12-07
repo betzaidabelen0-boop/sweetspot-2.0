@@ -27,3 +27,53 @@
     });
   });
 })();
+
+/* Medidor de seguridad en los campos de contraseña nueva (autocomplete="new-password").
+   Es solo una guía visual; la regla real la valida el servidor (validar_password.py). */
+(function () {
+  var COMUNES = ['password', 'contraseña', 'contrasena', 'qwerty', 'qwertyuiop', 'asdfghjkl', 'iloveyou',
+                 'sweetspot', 'admin123', 'abc12345', 'password1', 'qwerty123', 'mexico123'];
+  var SECUENCIAS = ['0123456789', '9876543210', 'abcdefghijklmnopqrstuvwxyz', 'zyxwvutsrqponmlkjihgfedcba',
+                    'qwertyuiop', 'asdfghjkl'];
+  var NIVELES = [
+    { texto: 'Muy débil', clase: 'debil' },
+    { texto: 'Débil', clase: 'debil' },
+    { texto: 'Aceptable', clase: 'media' },
+    { texto: 'Segura', clase: 'segura' },
+    { texto: 'Muy segura', clase: 'segura' }
+  ];
+
+  function obvia(p) {
+    var t = p.toLowerCase(), base = t.replace(/[0-9!.]+$/, '');
+    function seq(x) { return new Set(x).size <= 2 || SECUENCIAS.some(function (s) { return s.indexOf(x) !== -1; }); }
+    return COMUNES.indexOf(t) !== -1 || COMUNES.indexOf(base) !== -1 || seq(t) || (base.length > 0 && seq(base));
+  }
+
+  function puntaje(p) {
+    if (p.length < 8 || obvia(p)) return 0;
+    var tipos = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/].filter(function (r) { return r.test(p); }).length;
+    if (!/[A-Za-zÀ-ÿ]/.test(p) || !/[^A-Za-zÀ-ÿ]/.test(p)) return 1;
+    var n = 2;
+    if (p.length >= 12) n++;
+    if (tipos >= 3) n++;
+    return Math.min(n, 4);
+  }
+
+  document.querySelectorAll('input[autocomplete="new-password"]').forEach(function (campo) {
+    if (campo.id === 'confirmar') return;
+    var medidor = document.createElement('div');
+    medidor.className = 'medidor';
+    medidor.hidden = true;
+    medidor.innerHTML = '<div class="medidor__barra"><span></span></div><span class="medidor__texto" aria-live="polite"></span>';
+    (campo.closest('.password') || campo).insertAdjacentElement('afterend', medidor);
+
+    campo.addEventListener('input', function () {
+      var p = campo.value;
+      medidor.hidden = p.length === 0;
+      var n = puntaje(p), nivel = NIVELES[n];
+      medidor.className = 'medidor medidor--' + nivel.clase;
+      medidor.querySelector('.medidor__barra span').style.width = ((n + 1) * 20) + '%';
+      medidor.querySelector('.medidor__texto').textContent = p.length < 8 ? 'Faltan ' + (8 - p.length) + ' caracteres' : nivel.texto;
+    });
+  });
+})();

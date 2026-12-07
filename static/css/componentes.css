@@ -638,3 +638,36 @@ input[type="radio"] {
   outline: 2px solid var(--vino);
   outline-offset: 1px;
 }
+
+/* Medidor de seguridad de contraseña */
+.medidor {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+.medidor__barra {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  background: var(--rosa-linea);
+  border-radius: 999px;
+}
+.medidor__barra span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+.medidor__texto {
+  min-width: 7.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: right;
+}
+.medidor--debil .medidor__barra span { background: var(--error); }
+.medidor--debil .medidor__texto { color: var(--error); }
+.medidor--media .medidor__barra span { background: var(--aviso); }
+.medidor--media .medidor__texto { color: var(--aviso); }
+.medidor--segura .medidor__barra span { background: var(--exito); }
+.medidor--segura .medidor__texto { color: var(--exito); }

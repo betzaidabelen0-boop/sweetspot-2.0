@@ -5,6 +5,7 @@ from typing import Any
 import web
 
 from mvc.controllers.admin.base import mensaje, render, requiere_sesion, sesion, validar_csrf
+from mvc.controllers.validar_password import errores_password
 from mvc.models.model_usuarios import ModelUsuarios
 
 logger = logging.getLogger(__name__)
@@ -21,9 +22,7 @@ class CambiarPassword:
         entrada = web.input(password="", confirmar="", csrf="")
         validar_csrf(entrada)
         obligatorio = bool(sesion().get("debe_cambiar"))
-        errores = []
-        if len(entrada.password) < 8:
-            errores.append("La contraseña debe tener al menos 8 caracteres.")
+        errores = errores_password(entrada.password, usuario["email"])
         if entrada.password != entrada.confirmar:
             errores.append("Las contraseñas no coinciden.")
         if errores:
