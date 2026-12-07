@@ -3,6 +3,7 @@ import re
 from typing import Any
 
 from mvc.controllers.admin.base import texto
+from mvc.controllers.validar_password import errores_password
 from mvc.models.model_usuarios import ROLES, ModelUsuarios
 
 PATRON_CORREO = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -20,8 +21,8 @@ def validar(entrada: Any, nuevo: bool, excepto_id: int | None = None) -> tuple[d
         errores.append("Ya existe un usuario con ese correo.")
     if nuevo and not datos["password"]:
         errores.append("La contraseña es obligatoria.")
-    if datos["password"] and len(datos["password"]) < 8:
-        errores.append("La contraseña debe tener al menos 8 caracteres.")
+    if datos["password"]:
+        errores.extend(errores_password(datos["password"], datos["email"]))
     if datos["rol"] not in ROLES:
         errores.append("El rol no es válido.")
     return datos, errores

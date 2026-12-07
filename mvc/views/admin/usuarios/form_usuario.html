@@ -22,7 +22,7 @@ $var activo: usuarios
     <div class="campo">
         <label for="password">Contraseña $:('<span class="obligatorio">*</span>' if nuevo else '')</label>
         <input type="password" id="password" name="password" minlength="8" autocomplete="new-password" $('required' if nuevo else '')>
-        <span class="campo__ayuda">$('Mínimo 8 caracteres.' if nuevo else 'Déjala vacía para conservar la actual.')</span>
+        <span class="campo__ayuda">$('Mínimo 8 caracteres, con letras y números.' if nuevo else 'Déjala vacía para conservar la actual.')</span>
     </div>
     <div class="campo">
         <label for="rol">Rol</label>
