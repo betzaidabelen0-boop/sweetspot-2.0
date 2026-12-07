@@ -1,13 +1,22 @@
-"""RTT04: guardado y borrado de fotografías en static/fotos/."""
+"""RTT04: guardado y borrado de fotografías en Supabase Storage (bucket público «fotos»).
+
+Antes se guardaban en static/fotos/, pero Render borra ese disco en cada despliegue y las
+fotos desaparecían. En Storage quedan permanentes y la columna «fotografia» guarda su URL pública.
+"""
 import logging
 import os
 import re
 import time
 from typing import Any
 
+from mvc.models.model_base import obtener_cliente
+
 logger = logging.getLogger(__name__)
 
-CARPETA_FOTOS = os.path.join("static", "fotos")
+BUCKET = "fotos"
+MARCA_STORAGE = f"/storage/v1/object/public/{BUCKET}/"
+TIPOS = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+CARPETA_FOTOS = os.path.join("static", "fotos")  # fotos antiguas guardadas en disco
 EXTENSIONES = (".jpg", ".jpeg", ".png", ".webp")
 MAXIMO_BYTES = 5 * 1024 * 1024
 
@@ -41,24 +50,45 @@ def guardar_foto(campo: Any) -> str:
             raise ErrorArchivo("La foto no debe pesar más de 5 MB")
         base = re.sub(r"[^a-z0-9_-]+", "-", os.path.splitext(nombre_original.lower())[0]).strip("-") or "foto"
         nombre = f"{int(time.time() * 1000)}_{base[:40]}{extension}"
-        os.makedirs(CARPETA_FOTOS, exist_ok=True)
-        with open(os.path.join(CARPETA_FOTOS, nombre), "wb") as archivo:
-            archivo.write(contenido)
-        return f"/static/fotos/{nombre}"
+        almacen = _bucket()
+        almacen.upload(nombre, contenido, {"content-type": TIPOS[extension], "upsert": "false"})
+        return almacen.get_public_url(nombre).rstrip("?")
     except ErrorArchivo:
         raise
-    except OSError as error:
+    except Exception as error:
         logger.error("ERROR 301: %s", error)
-        raise ErrorArchivo("No se pudo guardar la foto") from error
+        raise ErrorArchivo("No se pudo guardar la foto, intente de nuevo") from error
+
+
+_bucket_listo = False
+
+
+def _bucket() -> Any:
+    """Regresa el bucket «fotos»; la primera vez lo crea como público si aún no existe."""
+    global _bucket_listo
+    storage = obtener_cliente().storage
+    if not _bucket_listo:
+        try:
+            storage.get_bucket(BUCKET)
+        except Exception:
+            storage.create_bucket(BUCKET, options={"public": True, "allowed_mime_types": list(set(TIPOS.values())),
+                                                   "file_size_limit": MAXIMO_BYTES})
+            logger.info("Bucket «%s» creado en Supabase Storage", BUCKET)
+        _bucket_listo = True
+    return storage.from_(BUCKET)
 
 
 def borrar_foto(ruta: str | None) -> None:
-    """Borra la foto solo si vive en static/fotos/ (las imágenes por defecto se conservan)."""
+    """Borra la foto de Storage (o de static/fotos/ si es antigua); las imágenes por defecto se conservan."""
     try:
-        if not ruta or not ruta.startswith("/static/fotos/"):
+        if not ruta:
             return
-        fisica = os.path.join(CARPETA_FOTOS, os.path.basename(ruta))
-        if os.path.exists(fisica):
-            os.remove(fisica)
-    except OSError as error:
+        if MARCA_STORAGE in ruta:
+            nombre = ruta.split(MARCA_STORAGE, 1)[1].split("?", 1)[0]
+            _bucket().remove([nombre])
+        elif ruta.startswith("/static/fotos/"):
+            fisica = os.path.join(CARPETA_FOTOS, os.path.basename(ruta))
+            if os.path.exists(fisica):
+                os.remove(fisica)
+    except Exception as error:
         logger.error("ERROR 302: %s", error)
