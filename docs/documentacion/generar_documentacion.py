@@ -11,6 +11,8 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.abspath(os.path.join(AQUI, "..", ".."))
 sys.path.insert(0, os.path.join(RAIZ, "docs", "casos_de_uso"))
 from casos_de_uso import MODULOS  # noqa: E402  (reutiliza los flujos de los casos de uso)
+sys.path.insert(0, AQUI)
+import diagrama_er as er14  # noqa: E402  (diagrama E-R con las 14 tablas)
 
 SALIDA_HTML = os.path.join(AQUI, "documentacion.html")
 SALIDA_PDF = os.path.join(RAIZ, "docs", "Documentacion_tecnica_SweetsPot.pdf")
@@ -240,6 +242,11 @@ DICCIONARIO = [
     ("horarios_disponibles", "Fechas y horas en que se pueden agendar eventos, con capacidad y estado.", "1 horario recibe N reservaciones."),
     ("reservaciones", "Eventos agendados por los clientes con su cotización y estado.", "Usa 1 paquete (opcional) y 1 horario."),
     ("bloqueos", "Días cerrados en la agenda (reservada para uso futuro).", "Sin relaciones."),
+    ("servicios", "Servicios adicionales contratables (uso futuro).", "Se incluyen en N paquetes y N reservaciones."),
+    ("paquete_servicios", "Tabla intermedia N:M entre paquetes y servicios (uso futuro).", "Llave primaria compuesta (paquete_id, servicio_id)."),
+    ("configuracion", "Parámetros generales del negocio en un solo registro (uso futuro).", "Sin relaciones."),
+    ("reservacion_items", "Productos de una reservación con su precio congelado (uso futuro).", "Pertenece a 1 reservación; referencia 1 producto."),
+    ("reservacion_servicios", "Servicios de una reservación con su precio congelado (uso futuro).", "Pertenece a 1 reservación; referencia 1 servicio."),
 ]
 
 
@@ -322,9 +329,9 @@ pre {{ font-family: "JetBrains Mono", monospace; font-size: 7.6pt; line-height: 
 
 <h2>6. Diseño de la base de datos</h2>
 <h3>6.1 Diagrama entidad-relación</h3>
-<div class="diagrama">{diagrama_er()}</div>
+<div class="diagrama">{er14.svg().replace('width="990"', 'width="100%"', 1)}</div>
 <p class="leyenda">PK: llave primaria · FK: llave foránea · UQ: valor único. La pata de gallo marca el lado «muchos» de la
-relación y la raya el lado «uno». Base de datos PostgreSQL alojada en Supabase.</p>
+relación y la raya el lado «uno». Base de datos PostgreSQL alojada en Supabase (14 tablas).</p>
 <h3>6.2 Diccionario de tablas</h3>
 <table class="tabla"><tr><th>Tabla</th><th>Contenido</th><th>Relaciones</th></tr>{dicc}</table>
 <h3 style="page-break-before:always">6.3 Script SQL de creación (database/schema_completo.sql)</h3>
