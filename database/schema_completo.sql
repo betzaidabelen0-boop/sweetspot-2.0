@@ -9,7 +9,9 @@ create table public.usuarios (
     created_at              timestamptz not null default now(),
     password_temporal_hash  text,
     temporal_expira         timestamptz,
-    avisos_correo           boolean     not null default false
+    avisos_correo           boolean     not null default false,
+    nombre                  text,
+    foto                    text
 );
 create unique index usuarios_email_unico on public.usuarios (lower(email));
 

@@ -35,6 +35,8 @@ class Login:
             sesion().email = usuario["email"]
             sesion().rol = usuario["rol"]
             sesion().usuario_id = usuario["id"]
+            sesion().nombre = usuario["nombre"]
+            sesion().foto = usuario["foto"]
             sesion().debe_cambiar = usuario["temporal"]
             logger.info("Inicio de sesión: %s%s", usuario["email"], " (contraseña temporal)" if usuario["temporal"] else "")
         except web.HTTPError:
