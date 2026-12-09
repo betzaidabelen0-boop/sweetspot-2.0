@@ -8,7 +8,8 @@ create table public.usuarios (
     rol                     text        not null default 'admin' check (rol in ('admin', 'empleado')),
     created_at              timestamptz not null default now(),
     password_temporal_hash  text,
-    temporal_expira         timestamptz
+    temporal_expira         timestamptz,
+    avisos_correo           boolean     not null default false
 );
 create unique index usuarios_email_unico on public.usuarios (lower(email));
 

@@ -5,6 +5,7 @@ from typing import Any
 
 import web
 
+from mvc.controllers.avisos import avisar_cliente, avisar_equipo
 from mvc.controllers.calendario import fecha_larga, leer_mes, rejilla
 from mvc.controllers.publico.carrito import cotizacion, resumen_texto, vaciar
 from mvc.controllers.validar_reservacion import ESTILOS, TIPOS_ESPACIO, TIPOS_EVENTO, validar
@@ -71,6 +72,9 @@ class Agendamiento:
             return pantalla("", str(horario["fecha"]), datos,  # type: ignore[index]
                             ["No pudimos registrar su reservación, intente de nuevo."])
         vaciar()
+        datos["fecha_texto"] = fecha_larga(str(datos["fecha_evento"]))
+        avisar_cliente(datos, "pendiente")
+        avisar_equipo(datos, f"{web.ctx.home}/admin/reservaciones/ver?id={id_reservacion}")
         raise web.seeother(f"/reservacion?id={id_reservacion}")
 
 

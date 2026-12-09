@@ -1,4 +1,4 @@
-$def with (r)
+$def with (r, pedido, comentarios, estados)
 $var titulo: Reservaciones
 $var activo: reservaciones
 
@@ -14,10 +14,10 @@ $var activo: reservaciones
             <form method="post" action="/admin/reservaciones/estado">
                 <input type="hidden" name="csrf" value="$csrf_token()">
                 <input type="hidden" name="id" value="$r['id']">
+                <input type="hidden" name="avisar" value="1">
                 <button class="btn btn--secundario" type="submit" name="estado" value="rechazada">Rechazar</button>
                 <button class="btn" type="submit" name="estado" value="confirmada">Confirmar</button>
             </form>
-        <a class="btn" href="/admin/reservaciones/actualizar?id=$r['id']">Editar</a>
     </div>
 </div>
 <div class="admin__columnas">
@@ -36,9 +36,25 @@ $var activo: reservaciones
         <div class="datos-fila"><span>Código postal</span><strong>$(r['codigo_postal'] or '—')</strong></div>
         <div class="datos-fila"><span>Tipo de espacio</span><strong>$(r['tipo_espacio'] or '—')</strong></div>
         <div class="datos-fila"><span>Referencias</span><strong>$(r['referencias'] or '—')</strong></div>
-        $if r.get('comentarios'):
-            <h2 class="tarjeta__titulo mt-6">Pedido y comentarios</h2>
-            <pre class="comentarios">$r['comentarios']</pre>
+        $if pedido:
+            <h2 class="tarjeta__titulo mt-6">Pedido</h2>
+            <ul class="pedido">
+            $for p in pedido:
+                <li class="pedido__item">
+                    $if p['imagen']:
+                        <img class="pedido__foto" src="$p['imagen']" alt="$p['nombre']" loading="lazy">
+                    $else:
+                        <span class="pedido__foto pedido__foto--vacia" aria-hidden="true">$('✦' if p['tipo'] in ('complemento', 'montaje') else p['nombre'][:1])</span>
+                    <span class="pedido__texto">
+                        <strong>$p['nombre']</strong>
+                        <small>$({'paquete': 'Paquete', 'complemento': 'Complemento', 'montaje': 'Servicio'}.get(p['tipo'], str(p.get('cantidad')) + ' piezas'))</small>
+                    </span>
+                    <span class="pedido__importe">$$$p['importe']</span>
+                </li>
+            </ul>
+        $if comentarios:
+            <h2 class="tarjeta__titulo mt-6">Comentarios del cliente</h2>
+            <pre class="comentarios">$comentarios</pre>
     </section>
     <aside class="tarjeta">
         <h2 class="tarjeta__titulo">Cliente</h2>
@@ -47,6 +63,25 @@ $var activo: reservaciones
         <div class="datos-fila"><span>Correo</span><strong>$(r['cliente_correo'] or '—')</strong></div>
         <hr class="divisor">
         <div class="datos-fila datos-fila--total"><span>Total estimado</span><strong>$$$r['total_texto']</strong></div>
+        <hr class="divisor">
+        <h2 class="tarjeta__titulo">Seguimiento</h2>
+        <form method="post" action="/admin/reservaciones/estado">
+            <input type="hidden" name="csrf" value="$csrf_token()">
+            <input type="hidden" name="id" value="$r['id']">
+            <div class="campo">
+                <label for="estado">Estado</label>
+                <select id="estado" name="estado">
+                $for e in estados:
+                    <option value="$e" $('selected' if e == r['estado'] else '')>$e</option>
+                </select>
+            </div>
+            <label class="casilla">
+                <input type="checkbox" name="avisar" value="1" $('checked' if r.get('cliente_correo') else 'disabled')>
+                $('Avisar al cliente por correo' if r.get('cliente_correo') else 'El cliente no dejó correo')
+            </label>
+            <button class="btn btn--bloque mt-4" type="submit">Guardar estado</button>
+        </form>
+        <p class="texto-suave mt-4">Los datos del cliente y del evento no se editan: son los que el cliente envió.</p>
         <a class="btn btn--peligro btn--bloque mt-4" href="/admin/reservaciones/borrar?id=$r['id']">Eliminar reservación</a>
     </aside>
 </div>

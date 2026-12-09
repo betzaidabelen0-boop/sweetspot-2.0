@@ -26,7 +26,7 @@ $ usuario = usuario_actual()
             <a class="admin__enlace $('activo' if activo == 'paquetes' else '')" href="/admin/paquetes">Paquetes</a>
             $if es_admin():
                 <a class="admin__enlace $('activo' if activo == 'usuarios' else '')" href="/admin/usuarios">Usuarios</a>
-            <a class="admin__enlace $('activo' if activo == 'password' else '')" href="/admin/cambiar_password">Cambiar contraseña</a>
+            <a class="admin__enlace $('activo' if activo in ('perfil', 'password') else '')" href="/admin/perfil">Mi perfil</a>
         </nav>
         <a class="admin__enlace admin__salir" href="/cerrar_sesion">Cerrar sesión</a>
     </aside>
@@ -37,7 +37,7 @@ $ usuario = usuario_actual()
             <span class="admin__usuario">
                 <span class="admin__correo">$usuario['email']</span>
                 <span class="admin__rol">$usuario['rol']</span>
-                <span class="avatar" aria-hidden="true">$iniciales(usuario['email'])</span>
+                <a class="avatar" href="/admin/perfil" title="Mi perfil">$iniciales(usuario['email'])</a>
             </span>
         </header>
         <main class="admin__contenido">
