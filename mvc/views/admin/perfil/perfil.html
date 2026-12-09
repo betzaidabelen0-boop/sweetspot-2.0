@@ -11,14 +11,23 @@ $ d = v['datos']
 </div>
 $if v['aviso']:
     <div class="alerta alerta--exito" role="status">$v['aviso']</div>
+$if v['error']:
+    <div class="alerta alerta--error" role="alert">$v['error']</div>
 
 <div class="admin__columnas">
     <div>
         <section class="tarjeta">
             <div class="perfil__cabecera">
-                <span class="avatar avatar--grande" aria-hidden="true">$iniciales(d['email'])</span>
+                <span class="avatar avatar--grande" aria-hidden="true">
+                    $if d.get('foto'):
+                        <img src="$d['foto']" alt="">
+                    $else:
+                        $iniciales(d.get('nombre') or d['email'])
+                </span>
                 <div>
-                    <strong class="perfil__correo">$d['email']</strong>
+                    $if d.get('nombre'):
+                        <strong class="perfil__nombre">$d['nombre']</strong>
+                    <span class="perfil__correo">$d['email']</span>
                     <span class="admin__rol">$d['rol']</span>
                 </div>
             </div>
@@ -26,6 +35,34 @@ $if v['aviso']:
             <div class="datos-fila"><span>Permisos</span><strong>$('Todo el panel, incluidos los usuarios' if d['rol'] == 'admin' else 'Reservaciones, calendario, productos y paquetes')</strong></div>
             <div class="datos-fila"><span>Reservaciones por revisar</span><strong><a href="/admin/reservaciones?estado=pendiente">$v['pendientes'] pendientes</a></strong></div>
             <a class="btn btn--secundario mt-4" href="/admin/cambiar_password">Cambiar contraseña</a>
+        </section>
+
+        <section class="tarjeta">
+            <h2 class="tarjeta__titulo">Nombre y foto</h2>
+            $if not d.get('editable'):
+                <p class="texto-suave">Disponible cuando se ejecute <code>database/migracion_perfil.sql</code> en Supabase.</p>
+            $else:
+                <form method="post" action="/admin/perfil" enctype="multipart/form-data" novalidate>
+                    <input type="hidden" name="csrf" value="$csrf_token()">
+                    <div class="campo">
+                        <label for="nombre">Nombre para mostrar</label>
+                        <input type="text" id="nombre" name="nombre" maxlength="60" value="$d.get('nombre', '')" placeholder="Ej. Alejandro Rodríguez">
+                        <span class="campo__ayuda">Aparece en la barra del panel en lugar de tu correo.</span>
+                    </div>
+                    <div class="campo">
+                        <label for="foto">Foto de perfil</label>
+                        <input type="file" id="foto" name="foto" accept=".jpg,.jpeg,.png,.webp">
+                        <span class="campo__ayuda">JPG, PNG o WEBP de hasta 5 MB.</span>
+                    </div>
+                    <div class="perfil__fila">
+                        $if d.get('foto'):
+                            <button class="btn btn--secundario" type="submit" name="accion" value="quitar_foto"
+                                    data-confirmar="¿Quitar tu foto de perfil?">Quitar foto</button>
+                        $else:
+                            <span></span>
+                        <button class="btn" type="submit" name="accion" value="datos">Guardar cambios</button>
+                    </div>
+                </form>
         </section>
 
         <section class="tarjeta">

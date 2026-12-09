@@ -133,7 +133,7 @@ if web.config.get("_session") is None:
     web.config._session = web.session.Session(app, web.session.DiskStore("sesiones"),
                                               initializer={"token": None, "email": None, "rol": None,
                                                            "usuario_id": None, "csrf": None,
-                                                           "debe_cambiar": False})
+                                                           "debe_cambiar": False, "nombre": "", "foto": ""})
 
 
 def cabeceras_seguridad(manejador):

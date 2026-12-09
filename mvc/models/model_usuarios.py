@@ -38,21 +38,29 @@ class ModelUsuarios(ModelBase):
             return None
 
     def perfil(self, id_num: int) -> dict[str, Any] | None:
-        """Datos del usuario con sesión; «avisos» es None si aún no se ejecuta la migración de perfil."""
+        """Datos del usuario con sesión. select("*") funciona aunque falte alguna migración del perfil:
+        «avisos» es None sin avisos_correo y «editable» es False sin las columnas nombre y foto."""
         try:
-            try:
-                registros = (self.supabase.table("usuarios").select("id, email, rol, created_at, avisos_correo")
-                             .eq("id", id_num).execute().data or [])
-            except Exception:
-                registros = self.supabase.table("usuarios").select("id, email, rol, created_at").eq("id", id_num).execute().data or []
+            registros = self.supabase.table("usuarios").select("*").eq("id", id_num).execute().data or []
             if not registros:
                 return None
-            fila = dict(registros[0])
-            fila["avisos"] = fila.get("avisos_correo") if "avisos_correo" in fila else None
-            return fila
+            r = registros[0]
+            return {"id": r["id"], "email": r["email"], "rol": r["rol"], "created_at": r.get("created_at"),
+                    "avisos": r.get("avisos_correo") if "avisos_correo" in r else None,
+                    "editable": "nombre" in r and "foto" in r,
+                    "nombre": r.get("nombre") or "", "foto": r.get("foto") or ""}
         except Exception as error:
-            logger.error("ERROR 507: %s", error)
+            logger.error("ERROR 510: %s", error)
             return None
+
+    def cambiar_datos(self, id_num: int, datos: dict[str, Any]) -> bool:
+        """Guarda el nombre para mostrar y/o la foto de perfil."""
+        try:
+            permitidos = {c: datos[c] for c in ("nombre", "foto") if c in datos}
+            return bool(self.supabase.table("usuarios").update(permitidos).eq("id", id_num).execute().data)
+        except Exception as error:
+            logger.error("ERROR 511: %s", error)
+            return False
 
     def cambiar_avisos(self, id_num: int, activos: bool) -> bool:
         try:
@@ -118,7 +126,8 @@ class ModelUsuarios(ModelBase):
             # select("*"): funciona aunque aún no se hayan agregado las columnas de la contraseña temporal
             registros = self.supabase.table("usuarios").select("*").ilike("email", email.strip()).execute().data or []
             for registro in registros:
-                usuario = {"id": registro["id"], "email": registro["email"], "rol": registro["rol"], "temporal": False}
+                usuario = {"id": registro["id"], "email": registro["email"], "rol": registro["rol"], "temporal": False,
+                           "nombre": registro.get("nombre") or "", "foto": registro.get("foto") or ""}
                 if verificar_password(password, registro.get("password_hash")):
                     return usuario
                 expira = registro.get("temporal_expira")

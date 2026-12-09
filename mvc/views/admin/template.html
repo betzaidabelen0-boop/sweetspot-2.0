@@ -35,9 +35,14 @@ $ usuario = usuario_actual()
         <header class="admin__barra">
             <span>SweetsPot / $content.get('titulo', 'Panel')</span>
             <span class="admin__usuario">
-                <span class="admin__correo">$usuario['email']</span>
+                <span class="admin__correo">$(usuario['nombre'] or usuario['email'])</span>
                 <span class="admin__rol">$usuario['rol']</span>
-                <a class="avatar" href="/admin/perfil" title="Mi perfil">$iniciales(usuario['email'])</a>
+                <a class="avatar" href="/admin/perfil" title="Mi perfil">
+                    $if usuario['foto']:
+                        <img src="$usuario['foto']" alt="">
+                    $else:
+                        $iniciales(usuario['nombre'] or usuario['email'])
+                </a>
             </span>
         </header>
         <main class="admin__contenido">

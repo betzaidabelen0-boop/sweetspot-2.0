@@ -21,7 +21,8 @@ def sesion() -> Any:
 
 def usuario_actual() -> dict[str, Any]:
     return {"email": sesion().get("email") or "", "rol": sesion().get("rol") or "",
-            "usuario_id": sesion().get("usuario_id")}
+            "usuario_id": sesion().get("usuario_id"), "nombre": sesion().get("nombre") or "",
+            "foto": sesion().get("foto") or ""}
 
 
 def es_admin() -> bool:
@@ -35,8 +36,12 @@ def csrf_token() -> str:
     return sesion().csrf
 
 
-def iniciales(email: str) -> str:
-    return (email[:2] or "SP").upper()
+def iniciales(texto: str) -> str:
+    """«Alejandro Rodríguez» → AR; si no hay nombre, las dos primeras letras del correo."""
+    partes = texto.split()
+    if len(partes) >= 2 and "@" not in texto:
+        return (partes[0][0] + partes[1][0]).upper()
+    return (texto[:2] or "SP").upper()
 
 
 render = web.template.render("mvc/views/admin", base="template", globals={
