@@ -1,0 +1,69 @@
+$def with (v)
+$var titulo: Mi perfil
+$var activo: perfil
+$ d = v['datos']
+
+<div class="admin__titulo">
+    <div>
+        <h1>Mi perfil</h1>
+        <p class="texto-suave">Tu cuenta dentro del panel de SweetsPot.</p>
+    </div>
+</div>
+$if v['aviso']:
+    <div class="alerta alerta--exito" role="status">$v['aviso']</div>
+
+<div class="admin__columnas">
+    <div>
+        <section class="tarjeta">
+            <div class="perfil__cabecera">
+                <span class="avatar avatar--grande" aria-hidden="true">$iniciales(d['email'])</span>
+                <div>
+                    <strong class="perfil__correo">$d['email']</strong>
+                    <span class="admin__rol">$d['rol']</span>
+                </div>
+            </div>
+            <div class="datos-fila"><span>Miembro desde</span><strong>$(v['alta'] or '—')</strong></div>
+            <div class="datos-fila"><span>Permisos</span><strong>$('Todo el panel, incluidos los usuarios' if d['rol'] == 'admin' else 'Reservaciones, calendario, productos y paquetes')</strong></div>
+            <div class="datos-fila"><span>Reservaciones por revisar</span><strong><a href="/admin/reservaciones?estado=pendiente">$v['pendientes'] pendientes</a></strong></div>
+            <a class="btn btn--secundario mt-4" href="/admin/cambiar_password">Cambiar contraseña</a>
+        </section>
+
+        <section class="tarjeta">
+            <h2 class="tarjeta__titulo">Avisos por correo</h2>
+            $if d.get('avisos') is None:
+                <p class="texto-suave">Disponible cuando se ejecute <code>database/migracion_perfil.sql</code> en Supabase.</p>
+            $else:
+                <form method="post" action="/admin/perfil">
+                    <input type="hidden" name="csrf" value="$csrf_token()">
+                    <input type="hidden" name="accion" value="avisos">
+                    <p class="texto-suave">Recibe un correo cada vez que un cliente agenda una reservación nueva.</p>
+                    $if not v['correo_listo']:
+                        <p class="texto-suave">El envío de correos no está configurado en el servidor.</p>
+                    <div class="perfil__fila">
+                        <strong>$('Activados' if d['avisos'] else 'Desactivados')</strong>
+                        <button class="btn $('btn--secundario' if d['avisos'] else '')" type="submit" name="avisos" value="$('0' if d['avisos'] else '1')">
+                            $('Desactivar avisos' if d['avisos'] else 'Activar avisos')
+                        </button>
+                    </div>
+                </form>
+        </section>
+    </div>
+
+    <aside class="tarjeta">
+        <h2 class="tarjeta__titulo">Sesiones abiertas</h2>
+        <p class="texto-suave">Cada navegador o dispositivo donde entraste con tu cuenta. Duran 8 horas.</p>
+        $for s in v['sesiones']:
+            <div class="datos-fila">
+                <span>Desde $s['inicio']$(' · esta sesión' if s['actual'] else '')</span>
+                <strong>vence $s['expira']</strong>
+            </div>
+        $if len(v['sesiones']) > 1:
+            <form method="post" action="/admin/perfil">
+                <input type="hidden" name="csrf" value="$csrf_token()">
+                <button class="btn btn--peligro btn--bloque mt-4" type="submit" name="accion" value="cerrar_otras"
+                        data-confirmar="¿Cerrar tu sesión en los demás dispositivos?">Cerrar sesión en otros dispositivos</button>
+            </form>
+        $else:
+            <p class="texto-suave mt-4">Solo tienes abierta esta sesión.</p>
+    </aside>
+</div>

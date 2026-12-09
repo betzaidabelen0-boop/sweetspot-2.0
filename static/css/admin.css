@@ -373,3 +373,39 @@
   display: flex;
   gap: var(--esp-2);
 }
+
+/* PEDIDO CON FOTOS (detalle de reservación) =========================== */
+.pedido { list-style: none; margin: 0; padding: 0; }
+.pedido__item {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: var(--esp-2) 0;
+  border-bottom: 1px solid var(--rosa-linea);
+}
+.pedido__item:last-child { border-bottom: 0; }
+.pedido__foto {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--rosa-fondo);
+}
+.pedido__foto--vacia {
+  display: grid;
+  place-items: center;
+  color: var(--vino);
+  font: 600 1.1rem var(--fuente-titulos);
+}
+.pedido__texto { display: flex; flex-direction: column; flex: 1; font-size: 0.85rem; }
+.pedido__texto small { color: var(--gris); }
+.pedido__importe { font-weight: 600; font-size: 0.85rem; }
+
+/* CASILLA Y PERFIL ==================================================== */
+.casilla { display: flex; align-items: center; gap: var(--esp-2); font-size: 0.8rem; color: var(--carbon); }
+.perfil__cabecera { display: flex; align-items: center; gap: var(--esp-3); margin-bottom: var(--esp-4); }
+.perfil__correo { display: block; margin-bottom: 4px; word-break: break-all; }
+.perfil__fila { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3); margin-top: var(--esp-3); }
+.avatar--grande { width: 56px; height: 56px; font-size: 1.1rem; }
+a.avatar { text-decoration: none; }

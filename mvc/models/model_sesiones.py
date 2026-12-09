@@ -2,6 +2,7 @@
 import logging
 import secrets
 from datetime import datetime, timedelta, timezone
+from typing import Any
 
 from mvc.models.model_base import ModelBase
 
@@ -53,3 +54,23 @@ class ModelSesiones(ModelBase):
             self.supabase.table("sesiones_abiertas").delete().eq("usuario_id", usuario_id).execute()
         except Exception as error:
             logger.error("ERROR 604: %s", error)
+
+    def de_usuario(self, usuario_id: int) -> list[dict[str, Any]]:
+        """Sesiones vigentes del usuario (una por navegador o dispositivo donde entró)."""
+        try:
+            ahora = datetime.now(timezone.utc).isoformat()
+            return (self.supabase.table("sesiones_abiertas").select("token, created_at, expira")
+                    .eq("usuario_id", usuario_id).gt("expira", ahora).order("created_at", desc=True).execute().data or [])
+        except Exception as error:
+            logger.error("ERROR 605: %s", error)
+            return []
+
+    def cerrar_otras(self, usuario_id: int, token_actual: str) -> int:
+        """Cierra todas las sesiones del usuario menos la actual; regresa cuántas cerró."""
+        try:
+            borradas = (self.supabase.table("sesiones_abiertas").delete()
+                        .eq("usuario_id", usuario_id).neq("token", token_actual).execute().data or [])
+            return len(borradas)
+        except Exception as error:
+            logger.error("ERROR 606: %s", error)
+            return 0

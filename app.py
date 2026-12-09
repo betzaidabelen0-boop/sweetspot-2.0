@@ -46,9 +46,9 @@ from mvc.controllers.admin.horarios.borrar_horario import BorrarHorario
 from mvc.controllers.admin.reservaciones.lista_reservaciones import ListaReservaciones
 from mvc.controllers.admin.reservaciones.ver_reservacion import VerReservacion
 from mvc.controllers.admin.reservaciones.insertar_reservacion import InsertarReservacion
-from mvc.controllers.admin.reservaciones.actualizar_reservacion import ActualizarReservacion
 from mvc.controllers.admin.reservaciones.borrar_reservacion import BorrarReservacion
 from mvc.controllers.admin.reservaciones.estado_reservacion import EstadoReservacion
+from mvc.controllers.admin.perfil.perfil import Perfil
 
 logging.basicConfig(
     filename="app.log",
@@ -84,6 +84,7 @@ urls = (
     # Panel (todas validan la sesión contra sesiones_abiertas)
     '/admin/?', 'AdminIndex',
     '/admin/cambiar_password', 'CambiarPassword',
+    '/admin/perfil', 'Perfil',
     '/admin/usuarios/?', 'ListaUsuarios',
     '/admin/usuarios/ver', 'VerUsuario',
     '/admin/usuarios/insertar', 'InsertarUsuario',
@@ -107,7 +108,6 @@ urls = (
     '/admin/reservaciones/?', 'ListaReservaciones',
     '/admin/reservaciones/ver', 'VerReservacion',
     '/admin/reservaciones/insertar', 'InsertarReservacion',
-    '/admin/reservaciones/actualizar', 'ActualizarReservacion',
     '/admin/reservaciones/borrar', 'BorrarReservacion',
     '/admin/reservaciones/estado', 'EstadoReservacion',
 )

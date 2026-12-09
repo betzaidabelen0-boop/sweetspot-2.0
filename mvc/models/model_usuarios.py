@@ -37,6 +37,38 @@ class ModelUsuarios(ModelBase):
             logger.error("ERROR 502: %s", error)
             return None
 
+    def perfil(self, id_num: int) -> dict[str, Any] | None:
+        """Datos del usuario con sesión; «avisos» es None si aún no se ejecuta la migración de perfil."""
+        try:
+            try:
+                registros = (self.supabase.table("usuarios").select("id, email, rol, created_at, avisos_correo")
+                             .eq("id", id_num).execute().data or [])
+            except Exception:
+                registros = self.supabase.table("usuarios").select("id, email, rol, created_at").eq("id", id_num).execute().data or []
+            if not registros:
+                return None
+            fila = dict(registros[0])
+            fila["avisos"] = fila.get("avisos_correo") if "avisos_correo" in fila else None
+            return fila
+        except Exception as error:
+            logger.error("ERROR 507: %s", error)
+            return None
+
+    def cambiar_avisos(self, id_num: int, activos: bool) -> bool:
+        try:
+            return bool(self.supabase.table("usuarios").update({"avisos_correo": activos}).eq("id", id_num).execute().data)
+        except Exception as error:
+            logger.error("ERROR 508: %s", error)
+            return False
+
+    def correos_con_avisos(self) -> list[str]:
+        try:
+            registros = self.supabase.table("usuarios").select("email").eq("avisos_correo", True).execute().data or []
+            return [r["email"] for r in registros]
+        except Exception as error:
+            logger.error("ERROR 509: %s", error)
+            return []
+
     def correo_existe(self, email: str, excepto_id: int | None = None) -> bool:
         try:
             registros = self.supabase.table("usuarios").select("id").ilike("email", email).execute().data or []
