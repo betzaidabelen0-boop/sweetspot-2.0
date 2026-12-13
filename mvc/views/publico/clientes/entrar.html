@@ -8,6 +8,13 @@ $var activo: cuenta
             <h1>Iniciar sesión</h1>
             <p class="texto-suave">Para ver el catálogo y reservar su mesa necesita una cuenta con el correo confirmado.</p>
 
+            $if d['aviso']:
+                <div class="alerta alerta--aviso" role="status">
+                    <strong>$d['aviso']</strong><br>
+                    $if d['motivo'] != 'sesion':
+                        Entre con su cuenta o <a href="/registro?motivo=$d['motivo']">cree una gratis</a>; solo le pediremos confirmar su correo.
+                </div>
+
             $if d['error']:
                 <div class="alerta alerta--error" role="alert">$d['error']</div>
             $if d['pendiente']:

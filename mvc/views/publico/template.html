@@ -1,6 +1,9 @@
 $def with (content)
 $ activo = content.get('activo', '')
 $ cliente = cliente_actual()
+$# Sin sesión, las secciones que la piden llevan un candado y un title que explica por qué
+$ candado = '' if cliente else ' <span class="navbar__candado" aria-label="(requiere iniciar sesión)">&#128274;</span>'
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -24,10 +27,10 @@ $ cliente = cliente_actual()
 
             <nav class="navbar__menu">
                 <a class="navbar__enlace $('activo' if activo == 'inicio' else '')" href="/">Inicio</a>
-                <a class="navbar__enlace $('activo' if activo == 'productos' else '')" href="/productos">Productos</a>
-                <a class="navbar__enlace $('activo' if activo == 'paquetes' else '')" href="/paquetes">Servicios y paquetes</a>
-                <a class="navbar__enlace $('activo' if activo == 'agendamiento' else '')" href="/agendamiento">Agendamiento</a>
-                <a class="navbar__enlace $('activo' if activo == 'carrito' else '')" href="/carrito">Carrito</a>
+                <a class="navbar__enlace $('activo' if activo == 'productos' else '')" href="/productos" title="$('' if cliente else 'Inicie sesión para ver el catálogo y los precios')">Productos$:candado</a>
+                <a class="navbar__enlace $('activo' if activo == 'paquetes' else '')" href="/paquetes" title="$('' if cliente else 'Inicie sesión para ver los paquetes y sus precios')">Servicios y paquetes$:candado</a>
+                <a class="navbar__enlace $('activo' if activo == 'agendamiento' else '')" href="/agendamiento" title="$('' if cliente else 'Inicie sesión para reservar una fecha')">Agendamiento$:candado</a>
+                <a class="navbar__enlace $('activo' if activo == 'carrito' else '')" href="/carrito" title="$('' if cliente else 'Inicie sesión para usar el carrito')">Carrito$:candado</a>
             </nav>
 
             <div class="navbar__acciones">

@@ -8,6 +8,9 @@ $var activo: cuenta
             <h1>Crear cuenta</h1>
             <p class="texto-suave">Con su cuenta verá el catálogo, armará su mesa y le avisaremos por correo cómo va su reservación.</p>
 
+            $if d.get('aviso') and not errores:
+                <div class="alerta alerta--aviso" role="status">$d['aviso'] Cree su cuenta para continuar.</div>
+
             $if errores:
                 <div class="alerta alerta--error" role="alert"><strong>Revise lo siguiente:</strong>
                     <ul class="alerta__lista">

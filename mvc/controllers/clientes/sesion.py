@@ -53,6 +53,35 @@ def destino_seguro(valor: str, respaldo: str = "/productos") -> str:
     return respaldo
 
 
+# Por qué se pidió iniciar sesión. En la URL solo viaja la clave; el texto sale de aquí,
+# así nadie puede poner su propio mensaje en la pantalla con un enlace.
+MOTIVOS = {
+    "catalogo": "No puede ver el catálogo ni los precios porque no ha iniciado sesión.",
+    "paquetes": "No puede ver los paquetes ni sus precios porque no ha iniciado sesión.",
+    "carrito": "No puede usar el carrito porque no ha iniciado sesión.",
+    "personalizar": "No puede personalizar su mesa porque no ha iniciado sesión.",
+    "agendar": "No puede reservar una fecha porque no ha iniciado sesión.",
+    "reservacion": "No puede ver esta reservación porque no ha iniciado sesión con la cuenta que la hizo.",
+    "sesion": "Su sesión terminó (por ejemplo, porque la contraseña se cambió en otro dispositivo). Vuelva a entrar.",
+}
+RUTAS = (
+    ("/productos", "catalogo"), ("/producto", "catalogo"), ("/paquetes", "paquetes"),
+    ("/detalle_paquete", "paquetes"), ("/carrito", "carrito"), ("/complementos", "personalizar"),
+    ("/agendamiento", "agendar"), ("/reservacion", "reservacion"),
+)
+
+
+def motivo_de(ruta: str) -> str:
+    for inicio, clave in RUTAS:
+        if ruta == inicio or ruta.startswith(inicio + "/"):
+            return clave
+    return ""
+
+
+def texto_motivo(clave: str) -> str:
+    return MOTIVOS.get(str(clave or ""), "")
+
+
 def requiere_cliente() -> dict[str, Any]:
     """Catálogo, carrito y agendamiento solo con cuenta verificada. Si la contraseña cambió
     (otro dispositivo usó «Olvidé mi contraseña»), la sesión vieja deja de servir."""
@@ -63,8 +92,11 @@ def requiere_cliente() -> dict[str, Any]:
             s.cliente_nombre, s.cliente_telefono = cliente["nombre"], cliente["telefono"]
             return cliente
         cerrar()
+        motivo = "sesion"
+    else:
+        motivo = motivo_de(web.ctx.path)
     siguiente = web.ctx.fullpath if web.ctx.method == "GET" else "/productos"
-    raise web.seeother("/entrar?" + urlencode({"siguiente": destino_seguro(siguiente)}))
+    raise web.seeother("/entrar?" + urlencode({"siguiente": destino_seguro(siguiente), "motivo": motivo}))
 
 
 def url_absoluta(ruta: str) -> str:

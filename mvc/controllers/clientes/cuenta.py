@@ -17,7 +17,8 @@ from mvc.models.model_correo import correo_configurado, enviar_correo
 
 logger = logging.getLogger(__name__)
 
-SIN_CORREO = "Por ahora no podemos enviar correos, así que no es posible crear cuentas. Intente más tarde."
+SIN_CORREO = ("Por ahora no es posible crear cuentas porque el envío de correos no está disponible "
+              "(lo necesitamos para confirmar su correo). Intente más tarde.")
 MENSAJE_REENVIO = ("Si la cuenta existe y aún no está verificada, le enviamos un enlace nuevo. "
                    "Revise también la carpeta de spam (puede pedir otro cada 2 minutos).")
 MENSAJE_RECUPERAR = ("Si el correo tiene una cuenta, en unos minutos le llegará un enlace para crear una contraseña nueva. "
@@ -59,7 +60,8 @@ class Registro:
     def GET(self) -> Any:
         if sesion_cliente.cliente_actual():
             raise web.seeother("/productos")
-        return render.clientes.registro({}, [])  # type: ignore[attr-defined]
+        aviso = sesion_cliente.texto_motivo(web.input(motivo="").motivo)
+        return render.clientes.registro({"aviso": aviso}, [])  # type: ignore[attr-defined]
 
     def POST(self) -> Any:
         entrada = web.input(nombre="", email="", telefono="", password="", confirmar="")
@@ -117,10 +119,13 @@ class ReenviarVerificacion:
 class Entrar:
 
     def GET(self) -> Any:
-        siguiente = sesion_cliente.destino_seguro(web.input(siguiente="").siguiente)
+        entrada = web.input(siguiente="", motivo="")
+        siguiente = sesion_cliente.destino_seguro(entrada.siguiente)
         if sesion_cliente.cliente_actual():
             raise web.seeother(siguiente)
-        return render.clientes.entrar({"email": "", "error": "", "pendiente": False, "siguiente": siguiente})  # type: ignore[attr-defined]
+        return render.clientes.entrar({"email": "", "error": "", "pendiente": False, "siguiente": siguiente,  # type: ignore[attr-defined]
+                                       "motivo": entrada.motivo if sesion_cliente.texto_motivo(entrada.motivo) else "",
+                                       "aviso": sesion_cliente.texto_motivo(entrada.motivo)})
 
     def POST(self) -> Any:
         entrada = web.input(email="", password="", siguiente="")
@@ -129,10 +134,14 @@ class Entrar:
         cliente = ModelClientes().autenticar(email, entrada.password) if email and entrada.password else None
         if cliente is None:
             return render.clientes.entrar({"email": email, "pendiente": False, "siguiente": siguiente,  # type: ignore[attr-defined]
-                                           "error": "Correo o contraseña incorrectos."})
+                                           "motivo": "", "aviso": "",
+                                           "error": "Correo o contraseña incorrectos. Revise que el correo sea el "
+                                                    "mismo con el que se registró, o use «¿Olvidó su contraseña?»."})
         if not cliente["verificado"]:
             return render.clientes.entrar({"email": email, "pendiente": True, "siguiente": siguiente,  # type: ignore[attr-defined]
-                                           "error": "Primero confirme su correo con el enlace que le enviamos."})
+                                           "motivo": "", "aviso": "",
+                                           "error": "Todavía no puede entrar porque no ha confirmado su correo. "
+                                                    "Abra el enlace que le enviamos (revise también spam) o pida uno nuevo."})
         sesion_cliente.iniciar(cliente)
         logger.info("Inicio de sesión de cliente: %s", cliente["email"])
         raise web.seeother(siguiente)
