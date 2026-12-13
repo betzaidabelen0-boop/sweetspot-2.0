@@ -10,7 +10,7 @@ ESTADOS = ("pendiente", "confirmada", "rechazada", "cancelada", "completada")
 CAMPOS = ("cliente_nombre", "cliente_telefono", "cliente_correo", "nombre_evento", "tipo_evento", "estilo",
           "fecha_evento", "hora_inicio", "hora_fin", "num_invitados", "ubicacion", "ciudad", "municipio",
           "recinto", "codigo_postal", "tipo_espacio", "referencias", "paquete_id", "comentarios",
-          "total_estimado", "estado", "horario_id")
+          "total_estimado", "estado", "horario_id", "cliente_id")
 
 
 class ModelReservaciones(ModelBase):

@@ -1,9 +1,10 @@
 """RF03 - Página de bienvenida del panel."""
 import logging
-from datetime import date, timedelta
+from datetime import timedelta
 from typing import Any
 
 from mvc.controllers.admin.base import fecha_corta, render, requiere_sesion
+from mvc.controllers.calendario import hoy as hoy_local
 from mvc.models.model_horarios import ModelHorarios
 from mvc.models.model_reservaciones import ModelReservaciones
 
@@ -15,7 +16,7 @@ class AdminIndex:
     def GET(self) -> Any:
         usuario = requiere_sesion()
         try:
-            hoy = date.today()
+            hoy = hoy_local()
             proximas = ModelReservaciones().listar(desde=hoy.isoformat())
             for r in proximas:
                 r["fecha_texto"] = fecha_corta(r.get("fecha_evento"))

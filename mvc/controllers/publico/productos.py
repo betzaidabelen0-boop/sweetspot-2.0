@@ -2,12 +2,14 @@ import web
 from urllib.parse import urlencode
 from mvc.models.model_productos import ModelProductos
 from mvc.models.model_categorias import ModelCategorias
+from mvc.controllers.publico.vista import render
+from mvc.controllers.clientes.sesion import requiere_cliente
 
-render = web.template.render('mvc/views/publico', base='template')
 
 class Productos:
 
     def GET(self):
+        requiere_cliente()
 
         # Lee lo que llega en la URL: /productos?q=...&categoria=...&orden=...&pagina=...
         entrada = web.input(q="", categoria="", orden="recientes", pagina="1")

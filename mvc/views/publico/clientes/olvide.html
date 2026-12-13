@@ -1,0 +1,26 @@
+$def with (d)
+$var titulo: Recuperar contraseña
+$var activo: cuenta
+
+<section class="pagina">
+    <div class="contenedor">
+        <div class="tarjeta tarjeta--angosta cuenta">
+            <h1>Recuperar contraseña</h1>
+            <p class="texto-suave">Escriba el correo de su cuenta y le enviaremos un enlace para crear una contraseña nueva.</p>
+
+            $if d['error']:
+                <div class="alerta alerta--error" role="alert">$d['error']</div>
+            $if d['aviso']:
+                <div class="alerta alerta--exito" role="status">$d['aviso']</div>
+
+            <form method="post" action="/olvide_password" novalidate>
+                <div class="campo">
+                    <label for="email">Correo electrónico</label>
+                    <input type="email" id="email" name="email" value="$d['email']" autocomplete="email" required autofocus>
+                </div>
+                <button class="btn btn--bloque btn--grande" type="submit">Enviar enlace</button>
+            </form>
+            <p class="cuenta__pie"><a href="/entrar">&larr; Volver a iniciar sesión</a></p>
+        </div>
+    </div>
+</section>

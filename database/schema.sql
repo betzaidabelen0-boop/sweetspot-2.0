@@ -35,10 +35,5 @@ alter table public.reservaciones
 -- El correo de los usuarios no se puede repetir (RF-02)
 create unique index if not exists usuarios_email_unico on public.usuarios (lower(email));
 
--- Horarios de ejemplo para las próximas fechas (puedes borrarlos desde el panel)
-insert into public.horarios_disponibles (fecha, hora_inicio, hora_fin)
-select d::date, t.ini, t.fin
-from generate_series(current_date + 3, current_date + 30, interval '1 day') d
-cross join (values ('12:00'::time, '16:00'::time), ('17:00'::time, '21:00'::time)) as t(ini, fin)
-where extract(isodow from d) in (5, 6, 7)
-  and not exists (select 1 from public.horarios_disponibles);
+-- Los horarios NO se crean aquí: solo existen los que el administrador da de alta en el panel
+-- (Horarios → Agregar). Para borrar los de ejemplo de versiones anteriores: limpiar_horarios_ejemplo.sql

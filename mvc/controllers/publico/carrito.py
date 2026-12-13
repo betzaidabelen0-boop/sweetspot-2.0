@@ -5,14 +5,15 @@ from typing import Any
 
 import web
 
-from mvc.controllers.publico.complementos import COMPLEMENTOS, elegidos
+from mvc.controllers.publico import complementos as personalizacion
 from mvc.models.model_base import validar_hash
 from mvc.models.model_paquetes import ModelPaquetes
 from mvc.models.model_productos import ModelProductos
+from mvc.controllers.publico.vista import render
+from mvc.controllers.clientes.sesion import requiere_cliente
 
 logger = logging.getLogger(__name__)
 
-render = web.template.render('mvc/views/publico', base='template')
 
 MONTAJE = 1200
 MINIMO = 20
@@ -80,7 +81,8 @@ def cotizacion() -> dict[str, Any]:
     if paquete:
         paquete["precio_texto"] = dinero(precio_paquete)
 
-    complementos = [c for c in COMPLEMENTOS if c["id"] in elegidos()]
+    # Precio según el material elegido; el nombre lleva el detalle (material, color, texto)
+    complementos = personalizacion.resumen(personalizacion.elegidos())
     total_complementos = float(sum(c["precio"] for c in complementos))
     montaje = MONTAJE if productos and not paquete else 0
     total = subtotal + precio_paquete + total_complementos + montaje
@@ -110,9 +112,11 @@ def resumen_texto(c: dict[str, Any]) -> str:
 class Carrito:
 
     def GET(self) -> Any:
+        requiere_cliente()
         return render.carrito(web.storage(cotizacion()))  # type: ignore[attr-defined]
 
     def POST(self) -> Any:
+        requiere_cliente()
         entrada = web.input(id_producto="", accion="")
         id_producto = entrada.id_producto
         carrito = leer()
@@ -134,6 +138,7 @@ class Carrito:
 class CarritoAgregar:
 
     def POST(self) -> Any:
+        requiere_cliente()
         entrada = web.input(id="", cantidad="")
         producto = traer(ModelProductos(), entrada.id) if entrada.id else None
         if not producto:
@@ -149,6 +154,7 @@ class CarritoAgregar:
 class CarritoPaquete:
 
     def POST(self) -> Any:
+        requiere_cliente()
         id_paquete = web.input(id="").id
         paquete = ModelPaquetes().buscar(id_paquete)
         if not paquete or not paquete.get("disponible"):

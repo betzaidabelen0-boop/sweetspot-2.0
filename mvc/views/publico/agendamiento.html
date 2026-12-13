@@ -13,6 +13,11 @@ $ c = v['cotizacion']
             <p class="subtitulo">Consulte las fechas libres, elija un horario y complete los datos de su evento.</p>
         </div>
 
+        <div class="alerta alerta--aviso" role="note">
+            <strong>Zona de servicio:</strong> llevamos y montamos su mesa en el lugar del evento, únicamente dentro del
+            municipio de Tulancingo, Hidalgo.
+        </div>
+
         $if v['errores']:
             <div class="alerta alerta--error" role="alert"><strong>Revise los siguientes datos:</strong>
                 <ul class="alerta__lista">
@@ -46,6 +51,8 @@ $ c = v['cotizacion']
                                 <a class="calendario__dia" href="/agendamiento?fecha=$clave#horarios"><span>$dia.day</span><span class="calendario__nota">$len(libres) $('horario' if len(libres) == 1 else 'horarios')</span></a>
                             $elif dia < mes['hoy']:
                                 <span class="calendario__dia calendario__dia--pasado"><span>$dia.day</span></span>
+                            $elif clave in v['llenos']:
+                                <span class="calendario__dia calendario__dia--completo"><span>$dia.day</span><span class="calendario__nota">Lleno</span></span>
                             $else:
                                 <span class="calendario__dia calendario__dia--completo"><span>$dia.day</span><span class="calendario__nota">Sin horario</span></span>
             </div>
@@ -62,6 +69,7 @@ $ c = v['cotizacion']
                 <div>
                     <section class="tarjeta" id="horarios">
                         <h2 class="tarjeta__titulo">Horario</h2>
+                        <p class="campo__ayuda">Son los horarios que nuestro equipo abrió para entregar y montar su mesa. Si no ve el que necesita, elija otro día o escríbanos en comentarios.</p>
                         $if v['fecha']:
                             <p class="texto-suave">$v['fecha_texto']</p>
                             <div class="horarios">
@@ -109,6 +117,7 @@ $ c = v['cotizacion']
 
                     <section class="tarjeta">
                         <h2 class="tarjeta__titulo">¿Dónde vamos a celebrar?</h2>
+                        <p class="campo__ayuda">Atendemos solo eventos dentro del municipio de Tulancingo, Hidalgo. Si su evento es en otro lugar, escríbalo en comentarios y le diremos si es posible.</p>
                         <div class="campo">
                             <label for="ubicacion">Dirección completa <span class="obligatorio">*</span></label>
                             <input type="text" id="ubicacion" name="ubicacion" value="$(d.get('ubicacion') or '')" placeholder="Calle, número, colonia" required>
@@ -118,8 +127,8 @@ $ c = v['cotizacion']
                             <div class="campo"><label for="codigo_postal">Código postal</label><input type="text" id="codigo_postal" name="codigo_postal" inputmode="numeric" value="$(d.get('codigo_postal') or '')"></div>
                         </div>
                         <div class="formulario__fila">
-                            <div class="campo"><label for="ciudad">Ciudad</label><input type="text" id="ciudad" name="ciudad" value="$(d.get('ciudad') or '')"></div>
-                            <div class="campo"><label for="municipio">Municipio / alcaldía</label><input type="text" id="municipio" name="municipio" value="$(d.get('municipio') or '')"></div>
+                            <div class="campo"><label for="ciudad">Ciudad</label><input type="text" id="ciudad" name="ciudad" value="$(d.get('ciudad') or '')" placeholder="Tulancingo"></div>
+                            <div class="campo"><label for="municipio">Municipio</label><input type="text" id="municipio" name="municipio" value="$(d.get('municipio') or '')" placeholder="Tulancingo de Bravo, Hgo."></div>
                         </div>
                         <div class="campo">
                             <label for="tipo_espacio">Tipo de espacio</label>
@@ -141,11 +150,13 @@ $ c = v['cotizacion']
                         <div class="formulario__fila">
                             <div class="campo">
                                 <label for="cliente_telefono">Teléfono <span class="obligatorio">*</span></label>
-                                <input type="tel" id="cliente_telefono" name="cliente_telefono" value="$(d.get('cliente_telefono') or '')" autocomplete="tel" required>
+                                <input type="tel" id="cliente_telefono" name="cliente_telefono" value="$(d.get('cliente_telefono') or '')" autocomplete="tel-national" inputmode="numeric" placeholder="775 123 4567" required>
+                                <span class="campo__ayuda">10 dígitos. Le llamaremos a este número para confirmar.</span>
                             </div>
                             <div class="campo">
-                                <label for="cliente_correo">Correo</label>
-                                <input type="email" id="cliente_correo" name="cliente_correo" value="$(d.get('cliente_correo') or '')" autocomplete="email">
+                                <label for="cliente_correo">Correo (verificado)</label>
+                                <input type="email" id="cliente_correo" value="$v['cliente']['email']" readonly aria-describedby="ayuda_correo">
+                                <span class="campo__ayuda" id="ayuda_correo">Aquí le avisaremos cómo va su reservación.</span>
                             </div>
                         </div>
                         <div class="campo"><label for="comentarios">Comentarios</label><textarea id="comentarios" name="comentarios">$(d.get('comentarios') or '')</textarea></div>

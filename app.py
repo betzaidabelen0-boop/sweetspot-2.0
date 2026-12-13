@@ -15,6 +15,10 @@ from mvc.controllers.publico.complementos import Complementos
 from mvc.controllers.publico.agendamiento import Agendamiento, ReservacionConfirmada
 from mvc.controllers.publico.no_encontrado import pagina_no_encontrada
 
+# Cuentas de clientes (obligatorias para ver el catálogo y reservar)
+from mvc.controllers.clientes.cuenta import (Entrar, OlvidePassword, ReenviarVerificacion, Registro, Restablecer,
+                                             Salir, Verificar)
+
 # Módulo 1: autenticación y sesiones
 from mvc.controllers.admin.login import Login
 from mvc.controllers.admin.cerrar_sesion import CerrarSesion
@@ -76,6 +80,15 @@ urls = (
     '/agendamiento', 'Agendamiento',
     '/reservacion', 'ReservacionConfirmada',
 
+    # Cuentas de clientes
+    '/registro', 'Registro',
+    '/verificar', 'Verificar',
+    '/reenviar_verificacion', 'ReenviarVerificacion',
+    '/entrar', 'Entrar',
+    '/olvide_password', 'OlvidePassword',
+    '/restablecer', 'Restablecer',
+    '/salir', 'Salir',
+
     # Módulo 1: autenticación
     '/login', 'Login',
     '/cerrar_sesion', 'CerrarSesion',
@@ -133,7 +146,9 @@ if web.config.get("_session") is None:
     web.config._session = web.session.Session(app, web.session.DiskStore("sesiones"),
                                               initializer={"token": None, "email": None, "rol": None,
                                                            "usuario_id": None, "csrf": None,
-                                                           "debe_cambiar": False, "nombre": "", "foto": ""})
+                                                           "debe_cambiar": False, "nombre": "", "foto": "",
+                                                           "cliente_id": None, "cliente_nombre": "", "cliente_email": "",
+                                                           "cliente_telefono": "", "cliente_sello": ""})
 
 
 def cabeceras_seguridad(manejador):
@@ -145,7 +160,8 @@ def cabeceras_seguridad(manejador):
     web.header("X-Frame-Options", "DENY")
     web.header("X-Content-Type-Options", "nosniff")
     web.header("Referrer-Policy", "same-origin")
-    if web.ctx.path.startswith("/admin") or web.ctx.path in ("/login", "/recuperar_password"):
+    if web.ctx.path.startswith("/admin") or web.ctx.path in ("/login", "/recuperar_password", "/entrar", "/registro",
+                                                             "/olvide_password", "/restablecer", "/verificar"):
         web.header("Cache-Control", "no-store")
     return resultado
 

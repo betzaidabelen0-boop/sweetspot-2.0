@@ -1,15 +1,13 @@
 """RF-18 / RF-19: validación de los datos de una reservación (público y panel)."""
-import re
 from typing import Any
 
 from mvc.controllers.admin.base import fecha_valida, hora_valida, numero, texto
+from mvc.controllers.clientes.validar import error_correo, normalizar_telefono
 from mvc.models.model_reservaciones import ESTADOS
 
 TIPOS_EVENTO = ("Boda", "XV años", "Cumpleaños", "Bautizo", "Baby shower", "Graduación", "Corporativo", "Otro")
 ESTILOS = ("Romántico", "Elegante", "Infantil", "Rústico", "Moderno", "Temático")
 TIPOS_ESPACIO = ("Salón cerrado", "Jardín con área techada", "Jardín al aire libre", "Casa particular", "Otro")
-PATRON_TELEFONO = re.compile(r"^[0-9+()\-\s]{8,20}$")
-PATRON_CORREO = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 OBLIGATORIOS = (("cliente_nombre", "El nombre es obligatorio."), ("cliente_telefono", "El teléfono es obligatorio."),
                 ("tipo_evento", "El tipo de evento es obligatorio."), ("ubicacion", "La ubicación es obligatoria."))
@@ -26,9 +24,14 @@ def validar(entrada: Any, con_estado: bool = False) -> tuple[dict[str, Any], lis
     for campo, aviso in OBLIGATORIOS:
         if not datos[campo]:
             errores.append(aviso)
-    if datos["cliente_telefono"] and not PATRON_TELEFONO.match(datos["cliente_telefono"]):
-        errores.append("El teléfono no tiene un formato válido.")
-    if datos["cliente_correo"] and not PATRON_CORREO.match(datos["cliente_correo"]):
+    if datos["cliente_telefono"]:
+        # Teléfono de México: se guarda con 10 dígitos para poder marcar o escribir por WhatsApp sin dudas
+        telefono = normalizar_telefono(datos["cliente_telefono"])
+        if telefono is None:
+            errores.append("El teléfono debe tener 10 dígitos (ej. 775 123 4567).")
+        else:
+            datos["cliente_telefono"] = telefono
+    if datos["cliente_correo"] and error_correo(datos["cliente_correo"]):
         errores.append("El correo no tiene un formato válido.")
     if not fecha_valida(datos["fecha_evento"]):
         errores.append("La fecha es obligatoria.")

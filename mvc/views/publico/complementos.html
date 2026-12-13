@@ -1,25 +1,72 @@
-$def with (items, elegidos)
-$var titulo: Complementos
+$def with (v)
+$var titulo: Personaliza tu mesa
 $var activo: carrito
 
 <section class="pagina">
     <div class="contenedor">
-        <nav class="migas"><a href="/">Inicio</a> / <a href="/carrito">Carrito</a> / Complementos</nav>
+        <nav class="migas"><a href="/">Inicio</a> / <a href="/carrito">Carrito</a> / Personaliza tu mesa</nav>
         <div class="pagina__encabezado">
-            <h1>Elige tus complementos</h1>
-            <p class="subtitulo">Todo lo que completa tu mesa de dulces. Puedes elegir los que quieras.</p>
+            <h1>Personaliza tu mesa</h1>
+            <p class="subtitulo">Elige los complementos que quieras y, en cada uno, el material, el color y el texto. Los precios son estimados en MXN.</p>
         </div>
-        <form method="post" action="/complementos">
-            <div class="grid grid--3">
-                $for c in items:
-                    <label class="complemento">
-                        <input type="checkbox" name="complemento" value="$c['id']" $('checked' if c['id'] in elegidos else '')>
-                        <span class="complemento__cuerpo">
-                            <strong>$c['nombre']</strong>
-                            <span class="texto-suave">$c['descripcion']</span>
-                            <span class="precio precio--vino">$$$c['precio'] MXN</span>
-                        </span>
-                    </label>
+
+        $if v['errores']:
+            <div class="alerta alerta--error" role="alert"><strong>Revise lo siguiente:</strong>
+                <ul class="alerta__lista">
+                $for e in v['errores']:
+                    <li>$e</li>
+                </ul>
+            </div>
+
+        <form method="post" action="/complementos" novalidate>
+            <div class="grid grid--3 complementos">
+                $for c in v['items']:
+                    $ sel = v['seleccion'].get(c['id'], {})
+                    <div class="complemento">
+                        <label class="complemento__cabecera">
+                            <input type="checkbox" name="complemento" value="$c['id']" $('checked' if c['id'] in v['marcados'] else '')>
+                            <span class="complemento__cuerpo">
+                                <strong>$c['nombre']</strong>
+                                <span class="texto-suave">$c['descripcion']</span>
+                                <span class="precio precio--vino">$('Desde ' if c.get('materiales') and len(set(m[2] for m in c['materiales'])) > 1 else '')$$$c['desde'] MXN</span>
+                            </span>
+                        </label>
+
+                        $if c.get('materiales') or c.get('colores') or c.get('texto'):
+                            <div class="complemento__opciones">
+                                $if c.get('materiales'):
+                                    <fieldset class="opciones">
+                                        <legend class="campo__etiqueta">Material</legend>
+                                        $for clave, nombre, precio in c['materiales']:
+                                            <label class="horario-opcion">
+                                                <input type="radio" name="material_$c['id']" value="$clave" $('checked' if sel.get('material') == clave or (not sel.get('material') and loop.first) else '')>
+                                                <span>$nombre · $$$precio</span>
+                                            </label>
+                                    </fieldset>
+
+                                $if c.get('texto'):
+                                    <div class="campo">
+                                        <label for="texto_$c['id']">Texto del letrero</label>
+                                        <input type="text" id="texto_$c['id']" name="texto_$c['id']" value="$sel.get('texto', '')"
+                                               maxlength="$v['max_letrero']" pattern="[$v['letras'] ]+" autocomplete="off"
+                                               data-contador="contador_$c['id']" placeholder="Ej. Feliz cumpleaños Ana">
+                                        <span class="campo__ayuda">Solo letras (con acentos y Ñ) y espacios · <span id="contador_$c['id']">$len(sel.get('texto', ''))</span>/$v['max_letrero']</span>
+                                    </div>
+
+                                $if c.get('colores'):
+                                    <fieldset class="opciones">
+                                        <legend class="campo__etiqueta">$c['etiqueta_color']</legend>
+                                        <div class="colores">
+                                            $for clave, nombre, muestra in v['colores']:
+                                                <label class="color-opcion" title="$nombre">
+                                                    <input type="radio" name="color_$c['id']" value="$clave" $('checked' if sel.get('color') == clave else '')>
+                                                    <span class="color-opcion__muestra" style="background: $muestra" aria-hidden="true"></span>
+                                                    <span class="color-opcion__nombre">$nombre</span>
+                                                </label>
+                                        </div>
+                                    </fieldset>
+                            </div>
+                    </div>
             </div>
             <div class="acciones-pie">
                 <a class="btn btn--secundario" href="/carrito">&larr; Volver al carrito</a>
@@ -28,3 +75,16 @@ $var activo: carrito
         </form>
     </div>
 </section>
+
+<script>
+/* Contador de caracteres del letrero y aviso inmediato si se escribe algo que no es letra o espacio.
+   La regla real la revisa el servidor (complementos.py). */
+document.querySelectorAll('input[data-contador]').forEach(function (campo) {
+    var contador = document.getElementById(campo.dataset.contador);
+    function revisar() {
+        contador.textContent = campo.value.length;
+        campo.closest('.campo').classList.toggle('campo--error', campo.value !== '' && !new RegExp('^(?:' + campo.pattern + ')$$').test(campo.value));
+    }
+    campo.addEventListener('input', revisar);
+});
+</script>

@@ -5,13 +5,15 @@ import web
 
 from mvc.controllers.publico.carrito import dinero, minimo_de
 from mvc.models.model_productos import ModelProductos
+from mvc.controllers.publico.vista import render
+from mvc.controllers.clientes.sesion import requiere_cliente
 
-render = web.template.render('mvc/views/publico', base='template')
 
 
 class Producto:
 
     def GET(self) -> Any:
+        requiere_cliente()
         entrada = web.input(id="")
         if not entrada.id:
             raise web.seeother('/productos')

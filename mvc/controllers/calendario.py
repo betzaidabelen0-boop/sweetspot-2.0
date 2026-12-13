@@ -1,10 +1,26 @@
 """Construye la rejilla de un mes para los calendarios (agendamiento y panel)."""
 import calendar
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
+
+try:
+    from zoneinfo import ZoneInfo
+    ZONA = ZoneInfo("America/Mexico_City")
+except Exception:  # sin base de datos de zonas horarias: centro de México, UTC-6 todo el año
+    ZONA = timezone(timedelta(hours=-6), "CST")
 
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
          "septiembre", "octubre", "noviembre", "diciembre"]
+
+
+def ahora() -> datetime:
+    """Hora local del negocio (Tulancingo). El servidor (Render) corre en UTC: con date.today(),
+    después de las 18:00 en México ya «era mañana» y desaparecían los horarios del día."""
+    return datetime.now(ZONA)
+
+
+def hoy() -> date:
+    return ahora().date()
 
 
 def leer_mes(valor: str) -> date:
@@ -13,8 +29,8 @@ def leer_mes(valor: str) -> date:
         anio, mes = valor.split("-")
         return date(int(anio), int(mes), 1)
     except (ValueError, AttributeError):
-        hoy = date.today()
-        return date(hoy.year, hoy.month, 1)
+        actual = hoy()
+        return date(actual.year, actual.month, 1)
 
 
 def mes_vecino(primero: date, delta: int) -> str:
@@ -35,7 +51,7 @@ def rejilla(primero: date) -> dict[str, Any]:
         "clave": f"{primero.year:04d}-{primero.month:02d}",
         "desde": primero.isoformat(),
         "hasta": date(primero.year, primero.month, ultimo).isoformat(),
-        "hoy": date.today(),
+        "hoy": hoy(),
     }
 
 

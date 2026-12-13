@@ -2,8 +2,8 @@
 from typing import Any
 
 import web
+from mvc.controllers.publico.vista import render
 
-render = web.template.render('mvc/views/publico', base='template')
 
 
 class Index:

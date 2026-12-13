@@ -1,5 +1,6 @@
 $def with (content)
 $ activo = content.get('activo', '')
+$ cliente = cliente_actual()
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -30,7 +31,12 @@ $ activo = content.get('activo', '')
             </nav>
 
             <div class="navbar__acciones">
-                <a class="navbar__enlace" href="/login">Mi cuenta</a>
+                $if cliente:
+                    <span class="navbar__enlace navbar__cliente">Hola, $cliente['nombre'].split()[0]</span>
+                    <a class="navbar__enlace" href="/salir">Salir</a>
+                $else:
+                    <a class="navbar__enlace $('activo' if activo == 'cuenta' else '')" href="/entrar">Entrar</a>
+                    <a class="navbar__enlace" href="/registro">Crear cuenta</a>
                 <a class="btn" href="/agendamiento">Personalizar mi mesa</a>
             </div>
         </div>
@@ -39,8 +45,10 @@ $ activo = content.get('activo', '')
     $:content
 
     <footer class="footer">
-        <div class="contenedor">
-            SweetsPot · Mesas de dulces para tus eventos
+        <div class="contenedor footer__interior">
+            <span>SweetsPot · Mesas de dulces para tus eventos</span>
+            <span class="footer__zona">Entrega y montaje a domicilio solo en el municipio de Tulancingo, Hidalgo.</span>
+            <a class="footer__personal" href="/login">Acceso del personal</a>
         </div>
     </footer>
 </body>

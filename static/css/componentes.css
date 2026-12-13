@@ -585,26 +585,90 @@ input[type="radio"] {
   outline-offset: 2px;
 }
 
-/* Tarjeta seleccionable de complementos */
+/* Tarjeta de complemento: casilla arriba y, si está marcada, sus opciones (material, color, texto) */
 .complemento {
   display: flex;
+  flex-direction: column;
   gap: var(--esp-3);
   padding: var(--esp-4);
   background: var(--blanco);
   border: 1px solid var(--rosa-linea);
   border-radius: var(--radio-lg);
-  cursor: pointer;
   transition: border-color 0.15s;
 }
-.complemento:has(input:checked) {
+.complemento:has(.complemento__cabecera input:checked) {
   border-color: var(--vino);
   background: var(--rosa-fondo);
+}
+.complemento__cabecera {
+  display: flex;
+  gap: var(--esp-3);
+  cursor: pointer;
 }
 .complemento__cuerpo {
   display: flex;
   flex-direction: column;
   gap: var(--esp-1);
   font-size: 0.85rem;
+}
+.complemento__opciones {
+  display: none;
+  flex-direction: column;
+  gap: var(--esp-3);
+  padding-top: var(--esp-3);
+  border-top: 1px solid var(--rosa-linea);
+}
+.complemento:has(.complemento__cabecera input:checked) .complemento__opciones {
+  display: flex;
+}
+.opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.opciones legend {
+  width: 100%;
+  margin-bottom: var(--esp-2);
+}
+.colores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: var(--esp-2);
+  width: 100%;
+}
+.color-opcion {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  padding: 0.35rem 0.5rem;
+  font-size: 0.75rem;
+  background: var(--blanco);
+  border: 1px solid var(--rosa-borde);
+  border-radius: var(--radio-sm);
+  cursor: pointer;
+}
+.color-opcion input {
+  position: absolute;
+  opacity: 0;
+}
+.color-opcion__muestra {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 50%;
+}
+.color-opcion:has(input:checked) {
+  border-color: var(--vino);
+  box-shadow: 0 0 0 1px var(--vino);
+}
+.color-opcion:has(input:focus-visible) {
+  outline: 2px solid var(--vino);
+  outline-offset: 2px;
 }
 
 /* Campo de contraseña con botón de ojo (static/js/password.js) */
@@ -671,3 +735,11 @@ input[type="radio"] {
 .medidor--media .medidor__texto { color: var(--aviso); }
 .medidor--segura .medidor__barra span { background: var(--exito); }
 .medidor--segura .medidor__texto { color: var(--exito); }
+
+/* Los complementos sin opciones no se estiran a la altura de los que están abiertos */
+.complementos {
+  align-items: start;
+}
+.campo--error .campo__ayuda {
+  color: var(--error);
+}

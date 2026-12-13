@@ -12,6 +12,9 @@ $var activo: inicio
                     <a class="btn btn--grande" href="/productos">Diseñar mi mesa &rarr;</a>
                     <a class="btn btn--secundario btn--grande" href="/paquetes">Explorar paquetes</a>
                 </div>
+                $if not cliente_actual():
+                    <p class="campo__ayuda mt-4">Para ver el catálogo y reservar, <a href="/entrar">inicie sesión</a> o <a href="/registro">cree su cuenta</a>.</p>
+                <p class="campo__ayuda">Entrega y montaje solo en el municipio de Tulancingo, Hidalgo.</p>
             </div>
             <img class="hero__imagen" src="/static/imagenes/portada.jpg" alt="Mesa de dulces decorada">
         </div>

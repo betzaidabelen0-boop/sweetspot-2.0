@@ -14,7 +14,9 @@ Aplicación web para cotizar y reservar mesas de dulces. Python + web.py (patró
    **Las llaves nunca van en este README ni en ningún archivo que se suba a GitHub.**
 
 3. Solo la primera vez: en Supabase → SQL Editor, ejecuta `database/schema.sql`
-   (crea `sesiones_abiertas` y `horarios_disponibles`).
+   (crea `sesiones_abiertas` y `horarios_disponibles`, **sin** horarios de ejemplo: solo existen los que
+   el administrador da de alta en el panel) y después `database/migracion_clientes.sql` (cuentas de clientes).
+   Si tu base tiene horarios de ejemplo de una versión anterior, revisa `database/limpiar_horarios_ejemplo.sql`.
 
 4. Crea tu usuario administrador:
 
@@ -31,6 +33,24 @@ Aplicación web para cotizar y reservar mesas de dulces. Python + web.py (patró
    El panel está en `/login` (enlace «Mi cuenta»).
 
 Para comprobar la conexión con cada tabla: `python -m database.probar`.
+
+## Cuentas de clientes
+
+- Para ver el catálogo, armar el carrito, personalizar la mesa y reservar se necesita una cuenta **con el correo
+  confirmado** (`/registro` → enlace por correo válido 24 h → `/entrar`). El inicio (`/`) sigue siendo público.
+- **¿Olvidó su contraseña?** (`/olvide_password`): manda un enlace de un solo uso (30 min) para crear una nueva.
+- Al reservar, el correo es siempre el de la cuenta (verificado) y el teléfono debe tener 10 dígitos.
+- Los clientes están en la tabla `clientes`; el personal sigue en `usuarios` y entra por `/login`
+  («Acceso del personal» en el pie de página).
+- Requiere el envío de correos (Brevo, ver abajo). Pon `SITIO_URL` (p. ej. `https://tu-sitio.onrender.com`)
+  para que los enlaces de los correos apunten al dominio correcto.
+
+## Zona de servicio y personalización
+
+- El sitio informa (sin bloquear pedidos) que la entrega y el montaje son solo en el municipio de Tulancingo, Hidalgo.
+- Complementos con material y precio propio (MXN, estimados): letrero (cartón 250, unicel 300, madera 450; texto de
+  hasta 27 letras del alfabeto español y espacios; color de letras), charolas y bases (cartón 350, madera 450),
+  globos y mantel (material y color). Los precios están en `mvc/controllers/publico/complementos.py`.
 
 ## Roles y recuperación de contraseña
 

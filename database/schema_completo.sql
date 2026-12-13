@@ -15,6 +15,22 @@ create table public.usuarios (
 );
 create unique index usuarios_email_unico on public.usuarios (lower(email));
 
+-- Cuentas de clientes (separadas del personal): verificación por correo y recuperación por enlace
+create table public.clientes (
+    id                   bigint generated always as identity primary key,
+    nombre               text        not null,
+    email                text        not null,
+    telefono             text        not null check (telefono ~ '^[0-9]{10}$'),
+    password_hash        text        not null,
+    verificado           boolean     not null default false,
+    verificacion_hash    text,
+    verificacion_expira  timestamptz,
+    recuperacion_hash    text,
+    recuperacion_expira  timestamptz,
+    created_at           timestamptz not null default now()
+);
+create unique index clientes_email_unico on public.clientes (lower(email));
+
 create table public.sesiones_abiertas (
     id          bigint generated always as identity primary key,
     token       text        not null unique,
@@ -144,7 +160,8 @@ create table public.reservaciones (
                                         'rechazada', 'cancelada', 'completada')),
     created_at        timestamptz not null default now(),
     updated_at        timestamptz not null default now(),
-    horario_id        bigint      references public.horarios_disponibles(id)
+    horario_id        bigint      references public.horarios_disponibles(id),
+    cliente_id        bigint      references public.clientes(id) on delete set null
 );
 
 create table public.reservacion_items (
