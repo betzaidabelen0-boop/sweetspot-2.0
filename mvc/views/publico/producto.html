@@ -21,19 +21,21 @@ $var activo: productos
                     <p class="detalle__descripcion">$p['descripcion']</p>
 
                 <p class="precio">$$$p['precio_texto'] MXN</p>
-                <p class="detalle__nota">Por pieza · Pedido mínimo de $p['minimo'] piezas</p>
+                <p class="detalle__nota">Por pieza</p>
+                <div class="alerta alerta--aviso" role="note">Este producto tiene un <strong>pedido mínimo de $p['minimo'] piezas</strong>.</div>
 
                 <form method="post" action="/carrito/agregar" id="form-agregar" data-precio="$p['precio_num']" data-minimo="$p['minimo']">
                     <input type="hidden" name="id" value="$p['id']">
-                    <input type="hidden" name="cantidad" id="cantidad" value="$p['minimo']">
 
                     <div class="campo">
-                        <span class="campo__etiqueta">Cantidad de piezas</span>
+                        <label class="campo__etiqueta" for="cantidad">Cantidad de piezas</label>
                         <div class="cantidad cantidad--caja">
-                            <button type="button" id="restar">&minus;</button>
-                            <span class="cantidad__valor" id="valor">$p['minimo']</span>
-                            <button type="button" id="sumar">+</button>
+                            <button type="button" id="restar" aria-label="Quitar una pieza">&minus;</button>
+                            <input class="cantidad__entrada" type="number" name="cantidad" id="cantidad" value="$p['minimo']"
+                                   min="$p['minimo']" max="99999" step="1" inputmode="numeric" required aria-describedby="aviso-minimo">
+                            <button type="button" id="sumar" aria-label="Agregar una pieza">+</button>
                         </div>
+                        <span class="campo__ayuda" id="aviso-minimo">Escriba la cantidad o use − y +. Mínimo $p['minimo'] piezas.</span>
                     </div>
 
                     <div class="detalle__subtotal">
@@ -41,7 +43,7 @@ $var activo: productos
                         <strong>$$<span id="subtotal">$p['subtotal_texto']</span> MXN</strong>
                     </div>
 
-                    <button class="btn btn--bloque" type="submit">Agregar a mi carrito +</button>
+                    <button class="btn btn--bloque" type="submit" id="agregar">Agregar a mi carrito +</button>
                 </form>
             </div>
         </div>
@@ -53,25 +55,33 @@ $var activo: productos
     var form = document.getElementById('form-agregar');
     var precio = parseFloat(form.dataset.precio);
     var minimo = parseInt(form.dataset.minimo, 10);
-    var cantidad = minimo;
+    var campo = document.getElementById('cantidad');
+    var aviso = document.getElementById('aviso-minimo');
+    var ayuda = aviso.textContent;
 
+    function leer() {
+        var n = parseInt(campo.value, 10);
+        return isNaN(n) ? 0 : n;
+    }
     function pintar() {
-        document.getElementById('cantidad').value = cantidad;
-        document.getElementById('valor').textContent = cantidad;
+        var cantidad = leer();
+        var bajo = cantidad < minimo;
         document.getElementById('piezas').textContent = cantidad;
         document.getElementById('subtotal').textContent =
             (precio * cantidad).toLocaleString('es-MX', { maximumFractionDigits: 2 });
+        aviso.textContent = bajo ? 'El pedido mínimo de este producto es de ' + minimo + ' piezas.' : ayuda;
+        campo.closest('.campo').classList.toggle('campo--error', bajo);
+        document.getElementById('agregar').disabled = bajo || cantidad > 99999;
+    }
+    function poner(n) {
+        campo.value = Math.min(Math.max(n, minimo), 99999);
+        pintar();
     }
 
-    document.getElementById('sumar').addEventListener('click', function () {
-        cantidad += 1;
-        pintar();
-    });
-    document.getElementById('restar').addEventListener('click', function () {
-        if (cantidad > minimo) {
-            cantidad -= 1;
-            pintar();
-        }
-    });
+    campo.addEventListener('input', pintar);
+    campo.addEventListener('blur', function () { if (campo.value === '') poner(minimo); });
+    document.getElementById('sumar').addEventListener('click', function () { poner(leer() + 1); });
+    document.getElementById('restar').addEventListener('click', function () { poner(leer() - 1); });
+    pintar();
 })();
 </script>

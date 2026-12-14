@@ -780,3 +780,23 @@ input[type="radio"] {
   margin-left: var(--esp-2);
   vertical-align: middle;
 }
+
+/* Cantidad que se puede escribir (ficha de producto y carrito) */
+.cantidad__entrada {
+  width: 5.5rem;
+  padding: 0.3rem 0.4rem;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: center;
+  color: var(--carbon);
+  background: var(--blanco);
+  border: 1px solid var(--rosa-borde);
+  border-radius: var(--radio-sm);
+  -moz-appearance: textfield;
+}
+.cantidad__entrada::-webkit-outer-spin-button,
+.cantidad__entrada::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.cantidad__entrada:focus-visible { outline: 2px solid var(--vino); outline-offset: 1px; }
+.campo--error .cantidad__entrada { border-color: var(--error); }
+.carrito__minimo { margin-top: 0.2rem; font-size: 0.8rem; color: var(--aviso); }
+.carrito__minimo--error { color: var(--error); }

@@ -6,6 +6,8 @@ $var activo: carrito
     <div class="contenedor">
         <header class="pagina__encabezado"><h1>Carrito</h1></header>
 
+        $if datos.aviso_minimo:
+            <div class="alerta alerta--aviso" role="status">$datos.aviso_minimo</div>
         $if not datos.vacio:
             <div class="carrito">
                 <div>
@@ -35,17 +37,21 @@ $var activo: carrito
                             <div>
                                 <span class="insignia">&#10003; Seleccionado</span>
                                 <h3 class="carrito__nombre">$p['nombre']</h3>
-                                <p class="carrito__detalle">$$$p['precio_texto'] MXN / pieza · Mínimo $p['minimo']</p>
+                                <p class="carrito__detalle">$$$p['precio_texto'] MXN / pieza</p>
+                                <p class="carrito__minimo">Pedido mínimo: $p['minimo'] piezas</p>
+                                <p class="carrito__minimo carrito__minimo--error" hidden>Menos del mínimo: se ajustará a $p['minimo'] piezas.</p>
                             </div>
                             <form class="carrito__derecha" method="post" action="/carrito">
                                 <input type="hidden" name="id_producto" value="$p['id']">
                                 <div class="cantidad">
-                                    <button type="submit" name="accion" value="restar" aria-label="Quitar una pieza">&minus;</button>
-                                    <span class="cantidad__valor">$p['cantidad']</span>
-                                    <button type="submit" name="accion" value="sumar" aria-label="Agregar una pieza">+</button>
+                                    <button type="submit" name="accion" value="restar" aria-label="Quitar una pieza" formnovalidate>&minus;</button>
+                                    <input class="cantidad__entrada" type="number" name="cantidad" value="$p['cantidad']" min="$p['minimo']" max="99999"
+                                           step="1" inputmode="numeric" aria-label="Piezas de $p['nombre']" data-minimo="$p['minimo']">
+                                    <button type="submit" name="accion" value="sumar" aria-label="Agregar una pieza" formnovalidate>+</button>
                                 </div>
+                                <button class="carrito__quitar" type="submit" name="accion" value="cambiar" data-cambiar formnovalidate>Actualizar</button>
                                 <span class="carrito__importe">$$$p['subtotal_texto']</span>
-                                <button class="carrito__quitar" type="submit" name="accion" value="quitar">Quitar</button>
+                                <button class="carrito__quitar" type="submit" name="accion" value="quitar" formnovalidate>Quitar</button>
                             </form>
                         </article>
                 </div>
@@ -79,3 +85,25 @@ $var activo: carrito
             </div>
     </div>
 </section>
+
+<script>
+(function () {
+    // Escribir la cantidad: Enter o salir del campo la guarda; si es menor al mínimo, se avisa antes
+    document.querySelectorAll('.carrito .cantidad__entrada').forEach(function (campo) {
+        var form = campo.form, item = campo.closest('.carrito__item');
+        var aviso = item.querySelector('.carrito__minimo--error');
+        var original = campo.value;
+        function revisar() {
+            var n = parseInt(campo.value, 10);
+            aviso.hidden = !(n < parseInt(campo.dataset.minimo, 10));
+        }
+        function guardar() {
+            if (campo.value === '' || campo.value === original) { campo.value = original; revisar(); return; }
+            form.querySelector('[data-cambiar]').click();
+        }
+        campo.addEventListener('input', revisar);
+        campo.addEventListener('change', guardar);
+        campo.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); guardar(); } });
+    });
+})();
+</script>

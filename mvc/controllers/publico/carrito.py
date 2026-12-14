@@ -3,6 +3,8 @@ import json
 import logging
 from typing import Any
 
+from urllib.parse import quote
+
 import web
 
 from mvc.controllers.publico import complementos as personalizacion
@@ -17,6 +19,7 @@ logger = logging.getLogger(__name__)
 
 MONTAJE = 1200
 MINIMO = 20
+MAXIMO = 99999                # piezas por producto
 PIEZAS_POR_INVITADO = 3     # lo recomendado en una mesa de dulces
 HOLGURA_PAQUETE = 1.10      # con paquete se aceptan hasta 10 % más invitados (con aviso)
 SEMANA = 60 * 60 * 24 * 7
@@ -150,13 +153,19 @@ class Carrito:
 
     def GET(self) -> Any:
         requiere_cliente()
-        return render.carrito(web.storage(cotizacion()))  # type: ignore[attr-defined]
+        datos = web.storage(cotizacion())
+        # Si se pidió menos del mínimo, se ajustó y se avisa qué producto fue
+        ajustado = web.input(ajustado="").ajustado
+        datos.aviso_minimo = next((f"{p['nombre']} tiene un pedido mínimo de {p['minimo']} piezas; ajustamos la cantidad."
+                                   for p in datos.productos if p["id"] == ajustado), "")
+        return render.carrito(datos)  # type: ignore[attr-defined]
 
     def POST(self) -> Any:
         requiere_cliente()
-        entrada = web.input(id_producto="", accion="")
+        entrada = web.input(id_producto="", accion="", cantidad="")
         id_producto = entrada.id_producto
         carrito = leer()
+        ajustado = ""
         if entrada.accion == "quitar_paquete":
             web.setcookie("paquete", "", -1, path="/")
         elif id_producto in carrito:
@@ -168,8 +177,15 @@ class Carrito:
                 carrito[id_producto] -= 1
             elif entrada.accion == "quitar":
                 del carrito[id_producto]
+            elif entrada.accion == "cambiar" and entrada.cantidad.strip().isdigit():
+                cantidad = int(entrada.cantidad.strip())
+                if cantidad < minimo:
+                    ajustado = id_producto
+                carrito[id_producto] = min(max(cantidad, minimo), MAXIMO)
+            if entrada.accion == "sumar":
+                carrito[id_producto] = min(carrito[id_producto], MAXIMO)
             guardar(carrito)
-        raise web.seeother('/carrito')
+        raise web.seeother('/carrito' + (f'?ajustado={quote(ajustado)}' if ajustado else ''))
 
 
 class CarritoAgregar:
@@ -181,11 +197,12 @@ class CarritoAgregar:
         if not producto:
             raise web.notfound()
         minimo = minimo_de(producto)
-        cantidad = int(entrada.cantidad) if entrada.cantidad.isdigit() else minimo
+        texto = entrada.cantidad.strip()
+        cantidad = int(texto) if texto.isdigit() else minimo
         carrito = leer()
-        carrito[entrada.id] = min(max(cantidad, minimo), 99999)
+        carrito[entrada.id] = min(max(cantidad, minimo), MAXIMO)
         guardar(carrito)
-        raise web.seeother('/carrito')
+        raise web.seeother('/carrito' + (f'?ajustado={quote(entrada.id)}' if cantidad < minimo else ''))
 
 
 class CarritoPaquete:
