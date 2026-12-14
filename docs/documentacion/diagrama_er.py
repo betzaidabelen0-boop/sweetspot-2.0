@@ -1,4 +1,4 @@
-"""Diagrama entidad-relación de SweetsPot (14 tablas, igual al esquema actual de Supabase).
+"""Diagrama entidad-relación de SweetsPot (16 tablas, igual al esquema actual de Supabase).
 
 Uso:  python docs/documentacion/diagrama_er.py   → docs/Diagrama_ER_SweetsPot.svg y .png (alta resolución)
 """
@@ -15,7 +15,16 @@ CAMPOS = {
     "categorias": [("id", "bigint", "PK"), ("nombre", "text", "UQ")],
     "usuarios": [("id", "bigint", "PK"), ("email", "text", "UQ"), ("password_hash", "text", ""),
                  ("rol", "text", ""), ("created_at", "timestamptz", ""),
-                 ("password_temporal_hash", "text", ""), ("temporal_expira", "timestamptz", "")],
+                 ("password_temporal_hash", "text", ""), ("temporal_expira", "timestamptz", ""),
+                 ("avisos_correo", "bool", ""), ("nombre", "text", ""), ("foto", "text", "")],
+    "clientes": [("id", "bigint", "PK"), ("nombre", "text", ""), ("email", "text", "UQ"),
+                 ("telefono", "text", ""), ("password_hash", "text", ""), ("verificado", "bool", ""),
+                 ("verificacion_hash", "text", ""), ("verificacion_expira", "timestamptz", ""),
+                 ("recuperacion_hash", "text", ""), ("recuperacion_expira", "timestamptz", ""),
+                 ("created_at", "timestamptz", "")],
+    "reservacion_historial": [("id", "bigint", "PK"), ("reservacion_id", "bigint", "FK"),
+                              ("estado_anterior", "text", ""), ("estado_nuevo", "text", ""),
+                              ("autor", "text", ""), ("motivo", "text", ""), ("created_at", "timestamptz", "")],
     "configuracion": [("id", "smallint", "PK"), ("montajes_max_por_dia", "int", ""),
                       ("anticipacion_min_dias", "int", "")],
     "bloqueos": [("id", "bigint", "PK"), ("fecha", "date", ""), ("motivo", "text", ""),
@@ -56,14 +65,14 @@ CAMPOS = {
                       ("paquete_id", "bigint", "FK"), ("comentarios", "text", ""),
                       ("total_estimado", "numeric", ""), ("estado", "text", ""),
                       ("created_at", "timestamptz", ""), ("updated_at", "timestamptz", ""),
-                      ("horario_id", "bigint", "FK")],
+                      ("horario_id", "bigint", "FK"), ("cliente_id", "bigint", "FK")],
 }
 
 # Tres columnas (de arriba abajo); cada tabla queda junto a las que se relaciona.
 COLUMNAS = (
     ["categorias", "productos", "reservacion_items", "usuarios", "sesiones_abiertas"],
-    ["paquete_productos", "paquetes", "reservaciones"],
-    ["paquete_servicios", "servicios", "reservacion_servicios", "horarios_disponibles", "configuracion", "bloqueos"],
+    ["paquete_productos", "paquetes", "reservaciones", "clientes"],
+    ["paquete_servicios", "servicios", "reservacion_servicios", "reservacion_historial", "horarios_disponibles", "configuracion", "bloqueos"],
 )
 TABLAS = {}
 for x, columna in zip(X, COLUMNAS):
@@ -86,6 +95,8 @@ RELACIONES = [
     ("paquete_servicios", "paquete_id", "paquetes", G2 + 16),
     ("reservacion_servicios", "reservacion_id", "reservaciones", G2 + 26),
     ("reservaciones", "horario_id", "horarios_disponibles", G2 + 36),
+    ("reservacion_historial", "reservacion_id", "reservaciones", G2 + 46),
+    ("reservaciones", "cliente_id", "clientes", G1 + 56),
     ("paquete_servicios", "servicio_id", "servicios", X[2] + ANCHO_T + 14),
     ("reservacion_servicios", "servicio_id", "servicios", X[2] + ANCHO_T + 24),
 ]
