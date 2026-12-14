@@ -571,3 +571,10 @@ body {
 .mis-reservaciones__item { margin: 0; }
 .mis-reservaciones__item--pasada { opacity: 0.75; }
 .mis-reservaciones .acciones-pie { flex-wrap: wrap; }
+.motivo-cliente {
+  margin: var(--esp-3) 0 0;
+  padding: var(--esp-2) var(--esp-3);
+  font-size: 0.82rem;
+  background: var(--rosa-fondo);
+  border-radius: 8px;
+}

@@ -20,6 +20,8 @@ $var activo: reservaciones
             </form>
     </div>
 </div>
+$if r.get('motivo'):
+    <div class="alerta alerta--$('error' if r['estado'] == 'rechazada' else 'aviso')" role="status"><strong>Motivo:</strong> $r['motivo']</div>
 <div class="admin__columnas">
     <section class="tarjeta">
         <h2 class="tarjeta__titulo">Evento</h2>
@@ -76,7 +78,7 @@ $var activo: reservaciones
                 </select>
             </div>
             <div class="campo">
-                <label for="motivo">Motivo o nota (opcional)</label>
+                <label for="motivo">Motivo o nota (obligatorio al rechazar)</label>
                 <textarea id="motivo" name="motivo" rows="2" maxlength="500" placeholder="Ej. Ya no hay personal para esa fecha."></textarea>
                 <span class="campo__ayuda">Queda en el historial y se incluye en el correo al cliente.</span>
             </div>

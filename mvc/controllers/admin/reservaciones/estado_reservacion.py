@@ -34,6 +34,9 @@ class EstadoReservacion:
         regreso = "/admin/reservaciones/ver?id=" + entrada.id
         if entrada.estado == actual.get("estado"):
             raise web.seeother(regreso)
+        if entrada.estado == "rechazada" and len(motivo) < 5:
+            return mensaje("Falta el motivo", "Para rechazar una reservación escribe el motivo: el cliente lo verá en su cuenta.",
+                           regreso, "Regresar a la reservación", "error", "reservaciones")
 
         horario = actual.get("horario_num")
         # Si vuelve a quedar activa una reservación rechazada o cancelada, su horario se ocupa de nuevo

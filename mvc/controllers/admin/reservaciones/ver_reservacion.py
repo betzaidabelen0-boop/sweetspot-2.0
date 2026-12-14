@@ -21,4 +21,5 @@ class VerReservacion:
             return no_encontrada()
         renglones, comentarios = pedido(reservacion)
         historial = [dict(h, cuando=hora(h.get("created_at"))) for h in ModelReservaciones().historial(reservacion["id"])]
+        reservacion["motivo"] = ModelReservaciones().motivos([reservacion]).get(reservacion["id"], "")
         return render.reservaciones.ver_reservacion(adornar(reservacion), renglones, comentarios, CAMBIOS, historial)
