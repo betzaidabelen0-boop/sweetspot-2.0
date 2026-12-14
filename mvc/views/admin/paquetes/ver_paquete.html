@@ -7,7 +7,8 @@ $var activo: paquetes
     <h1>Paquete $p['nombre']</h1>
     <div class="admin__acciones">
         <a class="btn btn--secundario" href="/admin/paquetes">Regresar</a>
-        <a class="btn" href="/admin/paquetes/actualizar?id=$p['id']">Editar</a>
+        $if es_admin():
+            <a class="btn" href="/admin/paquetes/actualizar?id=$p['id']">Editar</a>
     </div>
 </div>
 <div class="admin__columnas">

@@ -102,3 +102,51 @@ class ModelReservaciones(ModelBase):
         except Exception as error:
             logger.error("ERROR 905: %s", error)
             return False
+
+    def de_cliente(self, cliente_id: int) -> list[dict[str, Any]]:
+        """Reservaciones de una cuenta de cliente, de la más próxima a la más lejana."""
+        try:
+            registros = (self.supabase.table("reservaciones").select("*, paquetes(nombre)")
+                         .eq("cliente_id", int(cliente_id)).order("fecha_evento", desc=True).execute().data or [])
+            return [self._preparar(r) for r in registros]
+        except Exception as error:
+            logger.error("ERROR 907: %s", error)
+            return []
+
+    def por_cliente(self) -> dict[int, int]:
+        """Cuántas reservaciones tiene cada cuenta (para la lista de clientes del panel)."""
+        try:
+            registros = self.supabase.table("reservaciones").select("cliente_id").execute().data or []
+            conteo: dict[int, int] = {}
+            for r in registros:
+                if r.get("cliente_id"):
+                    conteo[int(r["cliente_id"])] = conteo.get(int(r["cliente_id"]), 0) + 1
+            return conteo
+        except Exception as error:
+            logger.error("ERROR 908: %s", error)
+            return {}
+
+    # ---- Historial: quién cambió el estado, cuándo y por qué (tabla reservacion_historial) ----
+
+    def registrar_cambio(self, id_reservacion: str, anterior: str, nuevo: str, autor: str, motivo: str = "") -> None:
+        try:
+            id_num = self.validar_hash(id_reservacion)
+            if id_num is None:
+                return
+            self.supabase.table("reservacion_historial").insert({
+                "reservacion_id": id_num, "estado_anterior": anterior, "estado_nuevo": nuevo,
+                "autor": autor[:120], "motivo": (motivo or None)}).execute()
+        except Exception as error:
+            # Si aún no se ejecuta la migración, el cambio de estado sigue funcionando sin historial
+            logger.error("ERROR 909: %s", error)
+
+    def historial(self, id_reservacion: str) -> list[dict[str, Any]]:
+        try:
+            id_num = self.validar_hash(id_reservacion)
+            if id_num is None:
+                return []
+            return (self.supabase.table("reservacion_historial").select("*").eq("reservacion_id", id_num)
+                    .order("created_at", desc=True).execute().data or [])
+        except Exception as error:
+            logger.error("ERROR 910: %s", error)
+            return []

@@ -9,7 +9,8 @@ $var activo: inicio
         <p class="texto-suave">Esto es lo que viene en tu agenda.</p>
     </div>
     <div class="admin__acciones">
-        <a class="btn btn--secundario" href="/admin/horarios/insertar">Agregar horario</a>
+        $if es_admin():
+            <a class="btn btn--secundario" href="/admin/horarios/insertar">Agregar horario</a>
         <a class="btn" href="/admin/reservaciones/insertar">Nueva reservación +</a>
     </div>
 </div>

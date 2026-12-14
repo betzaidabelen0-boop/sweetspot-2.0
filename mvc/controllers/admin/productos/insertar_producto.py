@@ -4,7 +4,7 @@ from typing import Any
 
 import web
 
-from mvc.controllers.admin.base import mensaje, render, requiere_sesion, validar_csrf
+from mvc.controllers.admin.base import mensaje, render, requiere_admin, validar_csrf
 from mvc.controllers.admin.productos.validar_producto import validar
 from mvc.models.model_archivos import ErrorArchivo, borrar_foto, guardar_foto, hay_archivo
 from mvc.models.model_categorias import ModelCategorias
@@ -20,11 +20,11 @@ def formulario(producto: dict[str, Any], errores: list[str]) -> Any:
 class InsertarProducto:
 
     def GET(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         return formulario({"id": "", "disponible": True, "pedido_minimo": 20, "anticipacion_dias": 0}, [])
 
     def POST(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         entrada = web.input(fotografia={}, csrf="", accion="")
         validar_csrf(entrada)
         if entrada.accion == "cancelar":

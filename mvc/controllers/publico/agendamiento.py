@@ -8,7 +8,6 @@ import web
 from mvc.controllers.avisos import avisar_cliente, avisar_equipo
 from mvc.controllers.calendario import ahora, fecha_larga, hoy, leer_mes, rejilla
 from mvc.controllers.clientes.sesion import requiere_cliente, url_absoluta
-from mvc.controllers.clientes.validar import telefono_legible
 from mvc.controllers.publico.carrito import cotizacion, resumen_texto, vaciar
 from mvc.controllers.publico.vista import render
 from mvc.controllers.validar_reservacion import ESTILOS, TIPOS_ESPACIO, TIPOS_EVENTO, validar
@@ -91,7 +90,7 @@ class Agendamiento:
         cliente = requiere_cliente()
         entrada = web.input(mes="", fecha="")
         # Los datos de contacto salen de la cuenta (correo ya verificado); el cliente puede corregir nombre y teléfono
-        datos = {"cliente_nombre": cliente["nombre"], "cliente_telefono": telefono_legible(cliente["telefono"])}
+        datos = {"cliente_nombre": cliente["nombre"], "cliente_telefono": cliente["telefono"]}
         return pantalla(entrada.mes, entrada.fecha, datos, [], cliente)
 
     def POST(self) -> Any:
@@ -131,6 +130,8 @@ class Agendamiento:
             logger.error("ERROR 3001: no se registró la reservación de %s", datos["cliente_nombre"])
             return pantalla("", str(horario["fecha"]), datos,  # type: ignore[index]
                             ["No pudimos registrar su reservación, intente de nuevo."], cliente)
+        ModelReservaciones().registrar_cambio(id_reservacion, "", "pendiente", f"Cliente: {cliente['nombre']}",
+                                              "Solicitud hecha desde el sitio.")
         vaciar()
         datos["fecha_texto"] = fecha_larga(str(datos["fecha_evento"]))
         avisar_cliente(datos, "pendiente")

@@ -4,7 +4,7 @@ from typing import Any
 
 import web
 
-from mvc.controllers.admin.base import dinero, mensaje, render, requiere_sesion, validar_csrf
+from mvc.controllers.admin.base import dinero, mensaje, render, requiere_admin, validar_csrf
 from mvc.models.model_archivos import borrar_foto
 from mvc.models.model_productos import ModelProductos
 
@@ -19,7 +19,7 @@ def no_encontrado() -> Any:
 class BorrarProducto:
 
     def GET(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         registros = ModelProductos().buscarProducto(web.input(id="").id)
         if not registros:
             return no_encontrado()
@@ -28,7 +28,7 @@ class BorrarProducto:
         return render.productos.borrar_producto(producto)
 
     def POST(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         entrada = web.input(id="", csrf="", accion="")
         validar_csrf(entrada)
         if entrada.accion == "cancelar":

@@ -1,4 +1,4 @@
-$def with (r, pedido, comentarios, estados)
+$def with (r, pedido, comentarios, estados, historial)
 $var titulo: Reservaciones
 $var activo: reservaciones
 
@@ -75,6 +75,11 @@ $var activo: reservaciones
                     <option value="$e" $('selected' if e == r['estado'] else '')>$e</option>
                 </select>
             </div>
+            <div class="campo">
+                <label for="motivo">Motivo o nota (opcional)</label>
+                <textarea id="motivo" name="motivo" rows="2" maxlength="500" placeholder="Ej. Ya no hay personal para esa fecha."></textarea>
+                <span class="campo__ayuda">Queda en el historial y se incluye en el correo al cliente.</span>
+            </div>
             <label class="casilla">
                 <input type="checkbox" name="avisar" value="1" $('checked' if r.get('cliente_correo') else 'disabled')>
                 $('Avisar al cliente por correo' if r.get('cliente_correo') else 'El cliente no dejó correo')
@@ -85,3 +90,17 @@ $var activo: reservaciones
         <a class="btn btn--peligro btn--bloque mt-4" href="/admin/reservaciones/borrar?id=$r['id']">Eliminar reservación</a>
     </aside>
 </div>
+$if historial:
+    <section class="tarjeta mt-6">
+        <h2 class="tarjeta__titulo">Historial</h2>
+        <ul class="historial">
+        $for h in historial:
+            <li class="historial__item">
+                <span class="historial__cuando">$h['cuando']</span>
+                <span><strong>$h['autor']</strong> cambió de <em>$(h.get('estado_anterior') or 'nueva')</em> a
+                    <span class="estado estado--$h['estado_nuevo']">$h['estado_nuevo']</span></span>
+                $if h.get('motivo'):
+                    <span class="historial__motivo">«$h['motivo']»</span>
+            </li>
+        </ul>
+    </section>

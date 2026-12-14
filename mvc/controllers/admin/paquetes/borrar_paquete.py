@@ -4,7 +4,7 @@ from typing import Any
 
 import web
 
-from mvc.controllers.admin.base import dinero, mensaje, render, requiere_sesion, validar_csrf
+from mvc.controllers.admin.base import dinero, mensaje, render, requiere_admin, validar_csrf
 from mvc.controllers.admin.paquetes.comun import no_encontrado
 from mvc.models.model_archivos import borrar_foto
 from mvc.models.model_paquetes import ModelPaquetes
@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 class BorrarPaquete:
 
     def GET(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         paquete = ModelPaquetes().buscar(web.input(id="").id)
         if paquete is None:
             return no_encontrado()
@@ -23,7 +23,7 @@ class BorrarPaquete:
         return render.paquetes.borrar_paquete(paquete)
 
     def POST(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         entrada = web.input(id="", csrf="", accion="")
         validar_csrf(entrada)
         if entrada.accion == "cancelar":

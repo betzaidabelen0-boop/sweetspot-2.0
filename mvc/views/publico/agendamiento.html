@@ -150,7 +150,7 @@ $ c = v['cotizacion']
                         <div class="formulario__fila">
                             <div class="campo">
                                 <label for="cliente_telefono">Teléfono <span class="obligatorio">*</span></label>
-                                <input type="tel" id="cliente_telefono" name="cliente_telefono" value="$(d.get('cliente_telefono') or '')" autocomplete="tel-national" inputmode="numeric" placeholder="775 123 4567" required>
+                                <input type="tel" id="cliente_telefono" name="cliente_telefono" value="$(d.get('cliente_telefono') or '')" autocomplete="tel-national" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="7751234567" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" required>
                                 <span class="campo__ayuda">10 dígitos. Le llamaremos a este número para confirmar.</span>
                             </div>
                             <div class="campo">

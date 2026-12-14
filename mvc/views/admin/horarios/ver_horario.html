@@ -7,7 +7,8 @@ $var activo: horarios
     <h1>$h['hora_inicio'] – $h['hora_fin']</h1>
     <div class="admin__acciones">
         <a class="btn btn--secundario" href="/admin/horarios?mes=$h['fecha'][:7]">Regresar</a>
-        <a class="btn" href="/admin/horarios/actualizar?id=$h['id']">Editar</a>
+        $if es_admin():
+            <a class="btn" href="/admin/horarios/actualizar?id=$h['id']">Editar</a>
     </div>
 </div>
 <section class="tarjeta tarjeta--angosta">

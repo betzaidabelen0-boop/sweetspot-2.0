@@ -7,7 +7,8 @@ $var activo: paquetes
         <h1>Paquetes</h1>
         <p class="texto-suave">Mesas armadas que el cliente puede elegir.</p>
     </div>
-    <a class="btn" href="/admin/paquetes/insertar">Nuevo paquete +</a>
+    $if es_admin():
+        <a class="btn" href="/admin/paquetes/insertar">Nuevo paquete +</a>
 </div>
 
 <section class="tarjeta">
@@ -36,13 +37,15 @@ $var activo: paquetes
                         </td>
                         <td class="tabla__acciones">
                             <a href="/admin/paquetes/ver?id=$p['id']">Ver</a>
-                            <a href="/admin/paquetes/actualizar?id=$p['id']">Editar</a>
-                            <a class="tabla__borrar" href="/admin/paquetes/borrar?id=$p['id']">Eliminar</a>
+                            $if es_admin():
+                                <a href="/admin/paquetes/actualizar?id=$p['id']">Editar</a>
+                            $if es_admin():
+                                <a class="tabla__borrar" href="/admin/paquetes/borrar?id=$p['id']">Eliminar</a>
                         </td>
                     </tr>
                 </tbody>
             </table>
         </div>
     $else:
-        <div class="vacio"><p>Aún no hay paquetes registrados.</p><a class="btn btn--secundario" href="/admin/paquetes/insertar">Crear el primero</a></div>
+        <div class="vacio"><p>Aún no hay paquetes registrados.</p>$:('<a class="btn btn--secundario" href="/admin/paquetes/insertar">Crear el primero</a>' if es_admin() else '')</div>
 </section>

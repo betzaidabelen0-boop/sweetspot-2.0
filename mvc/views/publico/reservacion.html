@@ -4,11 +4,14 @@ $var activo: agendamiento
 
 <section class="pagina">
     <div class="contenedor">
-        <div class="resultado resultado--exito">
-            <span class="resultado__icono" aria-hidden="true">✓</span>
-            <h1>¡Reservación registrada!</h1>
-            <p>Gracias, $r['cliente_nombre']. Apartamos su fecha y le llamaremos al $r['cliente_telefono'] para confirmar los detalles.</p>
-        </div>
+        $if r['estado'] == 'pendiente':
+            <div class="resultado resultado--exito">
+                <span class="resultado__icono" aria-hidden="true">✓</span>
+                <h1>¡Reservación registrada!</h1>
+                <p>Gracias, $r['cliente_nombre']. Apartamos su fecha y le llamaremos al $r['cliente_telefono'] para confirmar los detalles.</p>
+            </div>
+        $else:
+            <h1 class="mb-4">Detalle de su reservación</h1>
         <section class="tarjeta tarjeta--angosta">
             <span class="estado estado--$r['estado']">$r['estado']</span>
             <h2 class="tarjeta__titulo mt-4">$(r['nombre_evento'] or r['tipo_evento'])</h2>
@@ -17,7 +20,7 @@ $var activo: agendamiento
             <div class="datos-fila"><span>Invitados</span><strong>$r['num_invitados']</strong></div>
             <div class="datos-fila"><span>Lugar</span><strong>$r['ubicacion']</strong></div>
             <div class="datos-fila datos-fila--total"><span>Total estimado</span><strong>$$$r['total_texto']</strong></div>
-            <div class="acciones-pie"><a class="btn btn--secundario" href="/">Volver al inicio</a><a class="btn" href="/productos">Ver más productos</a></div>
+            <div class="acciones-pie"><a class="btn btn--secundario" href="/mis_reservaciones">Mis reservaciones</a><a class="btn" href="/productos">Ver más productos</a></div>
         </section>
     </div>
 </section>

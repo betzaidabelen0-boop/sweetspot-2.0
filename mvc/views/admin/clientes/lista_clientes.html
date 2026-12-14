@@ -1,0 +1,38 @@
+$def with (clientes, buscar)
+$var titulo: Clientes
+$var activo: clientes
+
+<div class="admin__titulo">
+    <div>
+        <h1>Clientes</h1>
+        <p class="texto-suave">$len(clientes) $('cuenta' if len(clientes) == 1 else 'cuentas') registradas en el sitio.</p>
+    </div>
+</div>
+<form class="buscador" method="get" action="/admin/clientes">
+    <input type="search" name="q" value="$buscar" placeholder="Buscar por nombre, correo o teléfono" aria-label="Buscar cliente">
+    <button class="btn btn--secundario" type="submit">Buscar</button>
+</form>
+$if clientes:
+    <div class="tabla-contenedor tarjeta mt-4">
+        <table class="tabla">
+            <thead><tr><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Correo verificado</th><th>Registro</th><th>Reservaciones</th></tr></thead>
+            <tbody>
+            $for c in clientes:
+                <tr>
+                    <td><strong>$c['nombre']</strong></td>
+                    <td><a href="mailto:$c['email']">$c['email']</a></td>
+                    <td><a href="tel:$c['telefono']">$c['telefono_texto']</a></td>
+                    <td>$('Sí' if c['verificado'] else 'No')</td>
+                    <td>$c['alta']</td>
+                    <td>
+                        $if c['reservaciones']:
+                            <a href="/admin/reservaciones?cliente=$c['id']">$c['reservaciones'] ver</a>
+                        $else:
+                            0
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+$else:
+    <div class="vacio mt-4"><p>$('No hay clientes que coincidan con la búsqueda.' if buscar else 'Aún no hay clientes registrados.')</p></div>

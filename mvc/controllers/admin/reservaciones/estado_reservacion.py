@@ -16,11 +16,17 @@ from mvc.models.model_reservaciones import ModelReservaciones
 logger = logging.getLogger(__name__)
 
 
+def autor(usuario: dict[str, Any]) -> str:
+    """Quién hizo el cambio, tal como se ve en el historial: «Kimberly Ortega (empleado)»."""
+    return f"{usuario.get('nombre') or usuario['email']} ({usuario['rol']})"
+
+
 class EstadoReservacion:
 
     def POST(self) -> Any:
-        requiere_sesion()
-        entrada = web.input(id="", estado="", csrf="", avisar="")
+        usuario = requiere_sesion()
+        entrada = web.input(id="", estado="", csrf="", avisar="", motivo="")
+        motivo = " ".join(str(entrada.motivo).split())[:500]
         validar_csrf(entrada)
         actual = ModelReservaciones().buscar(entrada.id)
         if actual is None or entrada.estado not in CAMBIOS:
@@ -41,11 +47,13 @@ class EstadoReservacion:
                            "Regresar a la reservación", "error", "reservaciones")
         if entrada.estado in LIBERAN and actual.get("estado") not in LIBERAN:
             ModelHorarios().liberar(horario)
+        ModelReservaciones().registrar_cambio(entrada.id, actual.get("estado") or "", entrada.estado,
+                                              autor(usuario), motivo)
 
         texto = f"La reservación de {actual['cliente_nombre']} quedó {entrada.estado}."
         if entrada.estado in LIBERAN:
             texto += " Su horario quedó libre."
-        if entrada.avisar and avisar_cliente(adornar(actual), entrada.estado):
+        if entrada.avisar and avisar_cliente(adornar(actual), entrada.estado, motivo):
             texto += f" Se envió un aviso a {actual['cliente_correo']}."
         elif entrada.avisar:
             texto += " No se envió correo: el cliente no dejó correo o el envío no está configurado."

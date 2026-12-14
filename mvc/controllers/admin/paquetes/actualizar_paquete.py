@@ -4,7 +4,7 @@ from typing import Any
 
 import web
 
-from mvc.controllers.admin.base import mensaje, requiere_sesion, validar_csrf
+from mvc.controllers.admin.base import mensaje, requiere_admin, validar_csrf
 from mvc.controllers.admin.paquetes.comun import formulario, no_encontrado, validar
 from mvc.models.model_archivos import ErrorArchivo, borrar_foto, guardar_foto, hay_archivo
 from mvc.models.model_paquetes import ModelPaquetes
@@ -15,12 +15,12 @@ logger = logging.getLogger(__name__)
 class ActualizarPaquete:
 
     def GET(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         paquete = ModelPaquetes().buscar(web.input(id="").id)
         return formulario(paquete, [], False) if paquete else no_encontrado()
 
     def POST(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         entrada = web.input(id="", fotografia={}, producto_id=[], cantidad=[], csrf="", accion="")
         validar_csrf(entrada)
         if entrada.accion == "cancelar":

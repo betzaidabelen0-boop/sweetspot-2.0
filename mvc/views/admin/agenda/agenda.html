@@ -1,0 +1,74 @@
+$def with (v)
+$var titulo: Hoja de trabajo
+$var activo: agenda
+
+<div class="admin__titulo no-imprimir">
+    <div>
+        <h1>Hoja de trabajo</h1>
+        <p class="texto-suave">Eventos, a dónde ir y qué preparar.</p>
+    </div>
+    <div class="admin__acciones">
+        <a class="btn btn--secundario" href="/admin/agenda?desde=$v['hoy']&dias=1">Hoy</a>
+        <a class="btn btn--secundario" href="/admin/agenda?desde=$v['hoy']&dias=7">Esta semana</a>
+        <button class="btn" type="button" onclick="window.print()">Imprimir</button>
+    </div>
+</div>
+
+<nav class="agenda__nav no-imprimir">
+    <a href="/admin/agenda?desde=$v['anterior']&dias=$v['dias']">&larr; Anterior</a>
+    <form method="get" action="/admin/agenda">
+        <input type="date" name="desde" value="$v['desde']" aria-label="Fecha">
+        <input type="hidden" name="dias" value="$v['dias']">
+        <button class="btn btn--secundario" type="submit">Ir</button>
+    </form>
+    <a href="/admin/agenda?desde=$v['siguiente']&dias=$v['dias']">Siguiente &rarr;</a>
+</nav>
+
+<h2 class="agenda__titulo">$v['titulo']</h2>
+$if v['pendientes']:
+    <div class="alerta alerta--aviso no-imprimir" role="status">Hay $v['pendientes'] solicitudes sin confirmar en estas fechas; no se cuentan en «Qué preparar».</div>
+
+$if not v['eventos']:
+    <div class="vacio"><p>No hay eventos en estas fechas.</p></div>
+$else:
+    <div class="admin__columnas">
+        <div>
+        $for r in v['eventos']:
+            <article class="tarjeta agenda__evento">
+                <div class="agenda__cabecera">
+                    <div>
+                        <span class="estado estado--$r['estado']">$r['estado']</span>
+                        <h3 class="tarjeta__titulo mt-4">$r['hora_inicio']$(' – ' + r['hora_fin'] if r['hora_fin'] else '') · $(r['nombre_evento'] or r['tipo_evento'])</h3>
+                        $if v['dias'] == 7:
+                            <p class="texto-suave">$r['fecha_texto']</p>
+                    </div>
+                    <a class="enlace-flecha no-imprimir" href="/admin/reservaciones/ver?id=$r['id']">Ver &rarr;</a>
+                </div>
+                <div class="datos-fila"><span>Cliente</span><strong>$r['cliente_nombre'] · <a href="tel:$r['cliente_telefono']">$r['cliente_telefono']</a></strong></div>
+                <div class="datos-fila"><span>Invitados</span><strong>$(r['num_invitados'] or '—') · $(r['estilo'] or 'sin estilo')</strong></div>
+                <div class="datos-fila"><span>Lugar</span><strong>$r['direccion'] · $(r['tipo_espacio'] or '')</strong></div>
+                $if r.get('referencias'):
+                    <div class="datos-fila"><span>Referencias</span><strong>$r['referencias']</strong></div>
+                <a class="btn btn--secundario mt-4 no-imprimir" href="$r['mapa']" target="_blank" rel="noopener">Abrir en Google Maps</a>
+                $if r['renglones']:
+                    <ul class="agenda__pedido">
+                    $for p in r['renglones']:
+                        <li>$p['nombre']$(' — ' + str(p['cantidad']) + ' piezas' if p['tipo'] == 'producto' else '')</li>
+                    </ul>
+                $if r['notas']:
+                    <pre class="comentarios mt-4">$r['notas']</pre>
+            </article>
+        </div>
+        <aside class="tarjeta">
+            <h2 class="tarjeta__titulo">Qué preparar</h2>
+            <p class="texto-suave">Suma de los eventos confirmados (incluye lo que trae cada paquete).</p>
+            $if not v['piezas'] and not v['extras']:
+                <p class="texto-suave mt-4">Nada confirmado todavía.</p>
+            $for nombre, cantidad in v['piezas']:
+                <div class="datos-fila"><span>$nombre</span><strong>$cantidad piezas</strong></div>
+            $if v['extras']:
+                <h3 class="tarjeta__titulo mt-6">Complementos</h3>
+                $for nombre, cantidad in v['extras']:
+                    <div class="datos-fila"><span>$nombre</span><strong>× $cantidad</strong></div>
+        </aside>
+    </div>

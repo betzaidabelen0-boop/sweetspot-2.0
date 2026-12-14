@@ -5,6 +5,7 @@ from typing import Any
 import web
 
 from mvc.controllers.admin.base import mensaje, requiere_sesion, validar_csrf
+from mvc.controllers.admin.reservaciones.estado_reservacion import autor
 from mvc.controllers.admin.reservaciones.comun import LIBERAN, formulario
 from mvc.controllers.validar_reservacion import validar
 from mvc.models.model_configuracion import ModelConfiguracion
@@ -42,7 +43,7 @@ class InsertarReservacion:
         return formulario({"id": "", "estado": "pendiente", "fecha_evento": web.input(fecha="").fecha}, [], True)
 
     def POST(self) -> Any:
-        requiere_sesion()
+        usuario = requiere_sesion()
         entrada = web.input(csrf="", accion="")
         validar_csrf(entrada)
         if entrada.accion == "cancelar":
@@ -58,11 +59,14 @@ class InsertarReservacion:
             if not ModelHorarios().ocupar(int(horario["id_num"])):
                 return formulario(datos, ["Ese horario se acaba de llenar. Elija otro, por favor."], True)
             datos["horario_id"] = horario["id"]
-        if ModelReservaciones().insertar(datos) is None:
+        id_nuevo = ModelReservaciones().insertar(datos)
+        if id_nuevo is None:
             if horario:
                 ModelHorarios().liberar(int(horario["id_num"]))
             logger.error("ERROR 2701: no se insertó la reservación de %s", datos["cliente_nombre"])
             return formulario(datos, ["No se pudo guardar la reservación, intente de nuevo."], True)
+        ModelReservaciones().registrar_cambio(id_nuevo, "", datos["estado"], autor(usuario),
+                                              "Registrada desde el panel (por teléfono o en persona).")
         texto = f"Evento de {datos['cliente_nombre']} el {datos['fecha_evento']}."
         if horario:
             texto += f" Ocupa el horario {horario['hora_inicio']}–{horario['hora_fin']}."

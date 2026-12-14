@@ -1,0 +1,49 @@
+$def with (proximas, pasadas, cancelada)
+$var titulo: Mis reservaciones
+$var activo: mis_reservaciones
+
+<section class="pagina">
+    <div class="contenedor">
+        <h1>Mis reservaciones</h1>
+        <p class="texto-suave">Aquí puede ver en qué va cada solicitud. Le avisamos por correo cuando cambia de estado.</p>
+        $if cancelada:
+            <div class="alerta alerta--exito mt-4" role="status">Su reservación quedó cancelada y avisamos al equipo de SweetsPot.</div>
+
+        $if not proximas and not pasadas:
+            <div class="vacio mt-6">
+                <p>Aún no tiene reservaciones.</p>
+                <a class="btn" href="/agendamiento">Reservar una fecha</a>
+            </div>
+
+        $if proximas:
+            <h2 class="mt-6">Próximas</h2>
+            <div class="mis-reservaciones">
+            $for r in proximas:
+                <article class="tarjeta mis-reservaciones__item">
+                    <span class="estado estado--$r['estado']">$r['estado']</span>
+                    <h3 class="tarjeta__titulo mt-4">$(r['nombre_evento'] or r['tipo_evento'])</h3>
+                    <div class="datos-fila"><span>Fecha</span><strong>$r['fecha_texto']</strong></div>
+                    <div class="datos-fila"><span>Horario</span><strong>$r['hora_inicio']$(' – ' + r['hora_fin'] if r['hora_fin'] else '') h</strong></div>
+                    <div class="datos-fila"><span>Lugar</span><strong>$r['ubicacion']</strong></div>
+                    <div class="datos-fila datos-fila--total"><span>Total estimado</span><strong>$$$r['total_texto']</strong></div>
+                    <div class="acciones-pie">
+                        <a class="btn btn--secundario" href="/reservacion?id=$r['id']">Ver detalle</a>
+                        $if r['cancelable']:
+                            <a class="btn btn--peligro" href="/cancelar_reservacion?id=$r['id']">Cancelar</a>
+                    </div>
+                </article>
+            </div>
+
+        $if pasadas:
+            <h2 class="mt-6">Anteriores</h2>
+            <div class="mis-reservaciones">
+            $for r in pasadas:
+                <article class="tarjeta mis-reservaciones__item mis-reservaciones__item--pasada">
+                    <span class="estado estado--$r['estado']">$r['estado']</span>
+                    <h3 class="tarjeta__titulo mt-4">$(r['nombre_evento'] or r['tipo_evento'])</h3>
+                    <div class="datos-fila"><span>Fecha</span><strong>$r['fecha_texto']</strong></div>
+                    <div class="datos-fila datos-fila--total"><span>Total estimado</span><strong>$$$r['total_texto']</strong></div>
+                </article>
+            </div>
+    </div>
+</section>

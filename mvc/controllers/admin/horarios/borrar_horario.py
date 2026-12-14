@@ -4,7 +4,7 @@ from typing import Any
 
 import web
 
-from mvc.controllers.admin.base import mensaje, render, requiere_sesion, validar_csrf
+from mvc.controllers.admin.base import mensaje, render, requiere_admin, validar_csrf
 from mvc.controllers.admin.horarios.comun import no_encontrado
 from mvc.controllers.calendario import fecha_larga
 from mvc.models.model_horarios import ModelHorarios
@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 class BorrarHorario:
 
     def GET(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         horario = ModelHorarios().buscar(web.input(id="").id)
         if horario is None:
             return no_encontrado()
@@ -23,7 +23,7 @@ class BorrarHorario:
         return render.horarios.borrar_horario(horario)
 
     def POST(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         entrada = web.input(id="", csrf="", accion="")
         validar_csrf(entrada)
         if entrada.accion == "cancelar":

@@ -560,3 +560,14 @@ body {
 .cotizacion__linea--detalle span:last-child {
   white-space: nowrap;
 }
+
+/* MIS RESERVACIONES ===================================================== */
+.mis-reservaciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--esp-5);
+  margin-top: var(--esp-4);
+}
+.mis-reservaciones__item { margin: 0; }
+.mis-reservaciones__item--pasada { opacity: 0.75; }
+.mis-reservaciones .acciones-pie { flex-wrap: wrap; }

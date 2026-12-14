@@ -1,0 +1,29 @@
+$def with (r, motivo, error, csrf)
+$var titulo: Cancelar reservación
+$var activo: mis_reservaciones
+
+<section class="pagina pagina--centrada">
+    <div class="contenedor">
+        <div class="tarjeta tarjeta--angosta cuenta">
+            <h1>Cancelar reservación</h1>
+            <p class="texto-suave">$(r['nombre_evento'] or r['tipo_evento']) · $r['fecha_texto'], $r['hora_inicio'] h</p>
+            $if error:
+                <div class="alerta alerta--error" role="alert">$error</div>
+            <div class="alerta alerta--aviso" role="status">Al cancelar se libera la fecha y ya no podrá recuperarla si alguien más la aparta.</div>
+            <form method="post" action="/cancelar_reservacion" novalidate>
+                <input type="hidden" name="csrf" value="$csrf">
+                <input type="hidden" name="id" value="$r['id']">
+                <div class="campo">
+                    <label for="motivo">¿Por qué la cancela? <span class="obligatorio">*</span></label>
+                    <textarea id="motivo" name="motivo" rows="4" minlength="10" maxlength="500" required
+                              placeholder="Ej. Cambiamos la fecha del evento.">$motivo</textarea>
+                    <span class="campo__ayuda">Se lo enviamos al equipo de SweetsPot.</span>
+                </div>
+                <div class="acciones-pie">
+                    <a class="btn btn--secundario" href="/mis_reservaciones">Regresar</a>
+                    <button class="btn btn--peligro" type="submit">Cancelar reservación</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
