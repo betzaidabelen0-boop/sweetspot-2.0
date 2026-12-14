@@ -743,3 +743,40 @@ input[type="radio"] {
 .campo--error .campo__ayuda {
   color: var(--error);
 }
+
+/* Personalización: títulos de sección, lista de arreglos de globos, precio en vivo y tabla de precios */
+.seccion-titulo {
+  margin: var(--esp-5) 0 var(--esp-3);
+  font-size: 1.6rem;
+}
+.opciones--lista {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.complemento__precio {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--vino);
+}
+.tabla-precios {
+  font-size: 0.8rem;
+}
+.tabla-precios summary {
+  color: var(--vino);
+  cursor: pointer;
+}
+.tabla-precios table {
+  margin-top: var(--esp-2);
+  border-collapse: collapse;
+}
+.tabla-precios th,
+.tabla-precios td {
+  padding: 0.25rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--rosa-linea);
+}
+.complemento__cuerpo .insignia {
+  margin-left: var(--esp-2);
+  vertical-align: middle;
+}

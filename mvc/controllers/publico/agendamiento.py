@@ -12,6 +12,7 @@ from mvc.controllers.clientes.validar import telefono_legible
 from mvc.controllers.publico.carrito import cotizacion, resumen_texto, vaciar
 from mvc.controllers.publico.vista import render
 from mvc.controllers.validar_reservacion import ESTILOS, TIPOS_ESPACIO, TIPOS_EVENTO, validar
+from mvc.models.model_configuracion import ModelConfiguracion
 from mvc.models.model_horarios import ModelHorarios
 from mvc.models.model_reservaciones import ModelReservaciones
 
@@ -41,11 +42,15 @@ def pantalla(mes_texto: str, fecha: str, datos: dict[str, Any], errores: list[st
     horarios = ModelHorarios().listar(max(mes["desde"], actual.isoformat()), mes["hasta"])
     por_dia: dict[str, list[dict[str, Any]]] = {}
     llenos: set[str] = set()
+    # Límite del equipo: los días que ya tienen el máximo de montajes se muestran «Lleno»
+    limite = ModelConfiguracion().montajes_max_por_dia()
+    montajes = ModelReservaciones().contar_por_fecha(mes["desde"], mes["hasta"])
     for h in horarios:
-        if reservable(h):
-            por_dia.setdefault(str(h["fecha"]), []).append(h)
+        fecha_h = str(h["fecha"])
+        if reservable(h) and montajes.get(fecha_h, 0) < limite:
+            por_dia.setdefault(fecha_h, []).append(h)
         else:
-            llenos.add(str(h["fecha"]))
+            llenos.add(fecha_h)
     vista = {
         "mes": mes, "por_dia": por_dia, "llenos": llenos - set(por_dia), "fecha": fecha if fecha in por_dia else "",
         "fecha_texto": fecha_larga(fecha) if fecha in por_dia else "",
@@ -54,6 +59,30 @@ def pantalla(mes_texto: str, fecha: str, datos: dict[str, Any], errores: list[st
         "puede_retroceder": primero > date(actual.year, actual.month, 1),
     }
     return render.agendamiento(vista)  # type: ignore[attr-defined]
+
+
+def revisar_pedido(c: dict[str, Any], invitados: int | None) -> list[str]:
+    """Antes de reservar: el paquete debe estar personalizado y el pedido debe alcanzar para los invitados."""
+    errores = []
+    if c["pendientes"]:
+        errores.append(f"Falta personalizar {' y '.join(c['pendientes'])} de su paquete (o indicar que no los quiere) "
+                       "en «Personalizar mi mesa».")
+    if invitados and c["capacidad_maxima"] and invitados > c["capacidad_maxima"]:
+        if c["paquete"]:
+            errores.append(f"Su paquete {c['paquete']['nombre']} con sus productos alcanza para unos {c['capacidad']} invitados "
+                           f"y usted indicó {invitados}. Elija un paquete más grande o agregue productos al carrito.")
+        else:
+            faltan = invitados - c["total_piezas"]
+            errores.append(f"Sus {c['total_piezas']} piezas no alcanzan para {invitados} invitados (ni una por persona). "
+                           f"Agregue al menos {faltan} piezas más; recomendamos 3 por invitado.")
+    return errores
+
+
+def aviso_invitados(c: dict[str, Any], invitados: int | None) -> str:
+    """Nota para el equipo cuando hay más invitados de lo recomendado (pero dentro de lo aceptado)."""
+    if invitados and c["capacidad"] is not None and invitados > c["capacidad"]:
+        return f"Aviso: {invitados} invitados; el pedido alcanza para unos {c['capacidad']}. Conviene ofrecer más piezas."
+    return ""
 
 
 class Agendamiento:
@@ -79,17 +108,23 @@ class Agendamiento:
         datos, errores = validar(entrada)
         if not reservable(horario):
             errores.insert(0, "Elija una fecha y un horario disponibles en el calendario.")
+        resumen = cotizacion()
+        if horario and reservable(horario):
+            fecha_h = str(horario["fecha"])
+            if ModelReservaciones().contar_por_fecha(fecha_h, fecha_h).get(fecha_h, 0) >= ModelConfiguracion().montajes_max_por_dia():
+                errores.insert(0, "Ese día ya tenemos el máximo de montajes que puede atender el equipo. Elija otra fecha, por favor.")
+        errores.extend(revisar_pedido(resumen, datos.get("num_invitados")))
         if errores:
             datos["horario"] = entrada.horario
             return pantalla("", str(datos.get("fecha_evento") or entrada.fecha or ""), datos, errores, cliente)
 
-        resumen = cotizacion()
         if not ModelHorarios().ocupar(int(horario["id_num"])):  # type: ignore[index]
             return pantalla("", str(horario["fecha"]), datos,  # type: ignore[index]
                             ["Ese horario se acaba de ocupar. Elija otro, por favor."], cliente)
         datos.update({"estado": "pendiente", "horario_id": horario["id"], "cliente_id": cliente["id"],  # type: ignore[index]
                       "total_estimado": resumen["total"], "paquete_id": (resumen["paquete"] or {}).get("id"),
-                      "comentarios": "\n\n".join(t for t in (resumen_texto(resumen), datos.get("comentarios") or "") if t) or None})
+                      "comentarios": "\n\n".join(t for t in (resumen_texto(resumen), aviso_invitados(resumen, datos.get("num_invitados")),
+                                                               datos.get("comentarios") or "") if t) or None})
         id_reservacion = ModelReservaciones().insertar(datos)
         if id_reservacion is None:
             ModelHorarios().liberar(int(horario["id_num"]))  # type: ignore[index]

@@ -7,6 +7,8 @@ from mvc.models.model_base import ModelBase
 logger = logging.getLogger(__name__)
 
 ESTADOS = ("pendiente", "confirmada", "rechazada", "cancelada", "completada")
+# Estas no ocupan al equipo: no cuentan para el límite de montajes por día
+NO_OCUPAN = ("rechazada", "cancelada")
 CAMPOS = ("cliente_nombre", "cliente_telefono", "cliente_correo", "nombre_evento", "tipo_evento", "estilo",
           "fecha_evento", "hora_inicio", "hora_fin", "num_invitados", "ubicacion", "ciudad", "municipio",
           "recinto", "codigo_postal", "tipo_espacio", "referencias", "paquete_id", "comentarios",
@@ -38,6 +40,21 @@ class ModelReservaciones(ModelBase):
         except Exception as error:
             logger.error("ERROR 901: %s", error)
             return []
+
+    def contar_por_fecha(self, desde: str, hasta: str) -> dict[str, int]:
+        """Montajes (reservaciones que siguen en pie) por día, para el límite diario del equipo."""
+        try:
+            registros = (self.supabase.table("reservaciones").select("fecha_evento, estado")
+                         .gte("fecha_evento", desde).lte("fecha_evento", hasta).execute().data or [])
+            conteo: dict[str, int] = {}
+            for r in registros:
+                if r.get("estado") not in NO_OCUPAN:
+                    fecha = str(r["fecha_evento"])[:10]
+                    conteo[fecha] = conteo.get(fecha, 0) + 1
+            return conteo
+        except Exception as error:
+            logger.error("ERROR 906: %s", error)
+            return {}
 
     def buscar(self, id_reservacion: str) -> dict[str, Any] | None:
         try:

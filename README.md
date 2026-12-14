@@ -48,9 +48,33 @@ Para comprobar la conexión con cada tabla: `python -m database.probar`.
 ## Zona de servicio y personalización
 
 - El sitio informa (sin bloquear pedidos) que la entrega y el montaje son solo en el municipio de Tulancingo, Hidalgo.
-- Complementos con material y precio propio (MXN, estimados): letrero (cartón 250, unicel 300, madera 450; texto de
-  hasta 27 letras del alfabeto español y espacios; color de letras), charolas y bases (cartón 350, madera 450),
-  globos y mantel (material y color). Los precios están en `mvc/controllers/publico/complementos.py`.
+- Precios estimados (MXN, ficticios pero realistas); todos están en `mvc/controllers/publico/complementos.py`.
+  - Letrero (letras del alfabeto español y espacios; 9 colores):
+
+    | Tamaño | Letras | Cartón | Unicel | Madera |
+    |---|---|---|---|---|
+    | Chico 60 × 20 cm | 15 | 200 | 240 | 360 |
+    | Mediano 90 × 30 cm | 27 | 250 | 300 | 450 |
+    | Grande 120 × 40 cm | 27 | 380 | 450 | 680 |
+
+  - Globos (1 a 3 colores; metálico cromado +40 %): 12 globos 180, 25 globos 350, 50 globos 650,
+    guirnalda 2 m 750, guirnalda 3 m 1,050, arco 5 m 1,650. Extras: globo burbuja con nombre 180,
+    número o letra gigante 150 c/u (máx. 4).
+  - Frascos 350, charolas (cartón 350, madera 450), bolsitas 250, mantel (tela o satín 200, con color).
+- Lo que trae cada paquete según sus invitados recomendados: hasta 30 → letrero chico de cartón + 25 globos;
+  hasta 80 → letrero mediano de unicel + guirnalda de 2 m; más de 80 → letrero grande de madera + guirnalda de 3 m.
+  El cliente puede cambiarlos: paga o se le descuenta solo la diferencia; si quita uno, se descuenta su valor.
+  Debe elegir texto y colores antes de agendar.
+
+## Capacidad
+
+- Invitados: con paquete alcanza para sus invitados recomendados más 1 por cada 3 piezas extra; se acepta hasta
+  10 % más (con aviso al equipo en los comentarios). Solo con productos: mínimo 1 pieza por invitado
+  (se recomiendan 3). Máximo 1000 invitados.
+- Montajes por día: tabla `configuracion` (`database/migracion_capacidad.sql`, por defecto 2). Los días que llegan
+  al límite se muestran «Lleno». Si la tabla no existe se usa 2.
+- Horarios: no se pueden encimar en un mismo día; la capacidad de cada horario es cuántos montajes caben en él.
+- Una reservación registrada desde el panel ocupa el horario que cubre su hora de inicio.
 
 ## Roles y recuperación de contraseña
 

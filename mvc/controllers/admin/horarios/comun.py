@@ -2,7 +2,7 @@
 from typing import Any
 
 from mvc.controllers.admin.base import fecha_valida, hora_valida, mensaje, numero, texto
-from mvc.models.model_horarios import ESTADOS
+from mvc.models.model_horarios import ESTADOS, ModelHorarios
 
 
 def no_encontrado() -> Any:
@@ -10,7 +10,13 @@ def no_encontrado() -> Any:
                    "/admin/horarios", "Regresar a horarios", "error", "horarios")
 
 
-def validar(entrada: Any) -> tuple[dict[str, Any], list[str]]:
+def se_enciman(datos: dict[str, Any], excluir: int | None = None) -> list[dict[str, Any]]:
+    """Horarios del mismo día que se cruzan con el nuevo (el equipo no puede estar en dos montajes a la vez)."""
+    return [h for h in ModelHorarios().listar(datos["fecha"], datos["fecha"])
+            if h["id_num"] != excluir and h["hora_inicio"] < datos["hora_fin"] and datos["hora_inicio"] < h["hora_fin"]]
+
+
+def validar(entrada: Any, excluir: int | None = None) -> tuple[dict[str, Any], list[str]]:
     errores: list[str] = []
     capacidad = numero(texto(entrada, "capacidad_maxima") or "1", entero=True)
     pedidos = numero(texto(entrada, "pedidos_actuales") or "0", entero=True)
@@ -36,6 +42,11 @@ def validar(entrada: Any) -> tuple[dict[str, Any], list[str]]:
         errores.append("Los pedidos actuales deben ser cero o más.")
     if datos["estado"] not in ESTADOS:
         errores.append("El estado no es válido.")
+    if not errores:
+        cruces = se_enciman(datos, excluir)
+        if cruces:
+            lista = ", ".join(f"{h['hora_inicio']}–{h['hora_fin']}" for h in cruces)
+            errores.append(f"Ese horario se encima con otro del mismo día ({lista}). Ajuste las horas o edite el existente.")
     if not errores and datos["estado"] == "disponible" and pedidos >= capacidad:  # type: ignore[operator]
         datos["estado"] = "lleno"
     return datos, errores

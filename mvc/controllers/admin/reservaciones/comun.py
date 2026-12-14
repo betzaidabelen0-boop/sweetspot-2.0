@@ -15,7 +15,8 @@ CAMBIOS = ("pendiente", "confirmada", "rechazada", "cancelada", "completada")
 LINEAS = (
     ("paquete", re.compile(r"^Paquete (?P<nombre>.+): \$(?P<importe>[\d,.]+)$")),
     ("producto", re.compile(r"^(?P<nombre>.+) x (?P<cantidad>\d+) piezas: \$(?P<importe>[\d,.]+)$")),
-    ("complemento", re.compile(r"^Complemento (?P<nombre>.+): \$(?P<importe>[\d,.]+)$")),
+    # Con paquete, el letrero y los globos llevan un ajuste que puede ser descuento: «: −$300»
+    ("complemento", re.compile(r"^Complemento (?P<nombre>.+): (?P<signo>−?)\$(?P<importe>[\d,.]+)$")),
     ("montaje", re.compile(r"^(?P<nombre>Montaje esencial): \$(?P<importe>[\d,.]+)$")),
 )
 

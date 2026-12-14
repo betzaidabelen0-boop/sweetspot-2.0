@@ -49,7 +49,7 @@ $var activo: reservaciones
                         <strong>$p['nombre']</strong>
                         <small>$({'paquete': 'Paquete', 'complemento': 'Complemento', 'montaje': 'Servicio'}.get(p['tipo'], str(p.get('cantidad')) + ' piezas'))</small>
                     </span>
-                    <span class="pedido__importe">$$$p['importe']</span>
+                    <span class="pedido__importe">$p.get('signo', '')$$$p['importe']</span>
                 </li>
             </ul>
         $if comentarios:

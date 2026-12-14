@@ -24,9 +24,10 @@ class ActualizarHorario:
         validar_csrf(entrada)
         if entrada.accion == "cancelar":
             raise web.seeother("/admin/horarios")
-        if ModelHorarios().buscar(entrada.id) is None:
+        actual = ModelHorarios().buscar(entrada.id)
+        if actual is None:
             return no_encontrado()
-        datos, errores = validar(entrada)
+        datos, errores = validar(entrada, excluir=actual["id_num"])
         if errores:
             datos["id"] = entrada.id
             return render.horarios.form_horario(datos, errores, ESTADOS, False)

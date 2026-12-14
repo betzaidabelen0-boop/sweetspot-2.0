@@ -19,6 +19,7 @@ $var activo: carrito
                                 <span class="insignia">Paquete</span>
                                 <h3 class="carrito__nombre">$datos.paquete['nombre']</h3>
                                 <p class="carrito__detalle">Para $(datos.paquete.get('invitados_recomendados') or '—') invitados · montaje incluido</p>
+                                <p class="carrito__detalle">Incluye $datos.incluido['letrero'].lower() y $datos.incluido['globos'].lower(), personalizables.</p>
                             </div>
                             <form class="carrito__derecha" method="post" action="/carrito">
                                 <span class="carrito__importe">$$$datos.paquete['precio_texto']</span>
@@ -58,7 +59,7 @@ $var activo: carrito
                     $if datos.productos:
                         <div class="cotizacion__linea"><span>$datos.total_piezas piezas</span><span>$$$datos.subtotal_texto</span></div>
                     $if datos.complementos:
-                        <div class="cotizacion__linea"><span>$len(datos.complementos) complementos</span><span>$$$datos.complementos_texto</span></div>
+                        <div class="cotizacion__linea"><span>Personalización ($len(datos.complementos))</span><span>$datos.complementos_texto</span></div>
                     $if datos.montaje:
                         <div class="cotizacion__linea"><span>Montaje esencial</span><span>$$$datos.montaje_texto</span></div>
                     <hr>
@@ -68,7 +69,7 @@ $var activo: carrito
 
             <div class="acciones-pie">
                 <a class="btn btn--secundario" href="/productos">&larr; Seguir comprando</a>
-                <a class="btn" href="/complementos">Elegir complementos &rarr;</a>
+                <a class="btn" href="/complementos">Personalizar mi mesa &rarr;</a>
             </div>
         $else:
             <div class="vacio">

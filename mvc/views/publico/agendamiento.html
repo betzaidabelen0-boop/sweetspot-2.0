@@ -173,18 +173,22 @@ $ c = v['cotizacion']
                             <div class="cotizacion__linea"><span>Paquete $c['paquete']['nombre']</span><span>$$$c['paquete']['precio_texto']</span></div>
                         $if c['productos']:
                             <div class="cotizacion__linea"><span>$c['total_piezas'] piezas</span><span>$$$c['subtotal_texto']</span></div>
-                        $if c['complementos']:
-                            <div class="cotizacion__linea"><span>$len(c['complementos']) complementos</span><span>$$$c['complementos_texto']</span></div>
+                        $for comp in c['complementos']:
+                            <div class="cotizacion__linea cotizacion__linea--detalle"><span>$comp['nombre']</span><span>$comp['precio_texto']</span></div>
                         $if c['montaje']:
                             <div class="cotizacion__linea"><span>Montaje esencial</span><span>$$$c['montaje_texto']</span></div>
                         <hr>
                         <div class="cotizacion__total"><span>Total estimado</span><strong>$$$c['total_texto']</strong></div>
+                    $if c['pendientes']:
+                        <div class="alerta alerta--aviso mt-4" role="note">Falta personalizar $(' y '.join(c['pendientes'])) de su paquete. <a href="/complementos">Personalizar ahora</a></div>
+                    $if c['capacidad']:
+                        <p class="campo__ayuda mt-4">Su pedido alcanza para unos $c['capacidad'] invitados.</p>
                     <button class="btn btn--bloque btn--grande mt-4" type="submit">Confirmar reservación</button>
                     <p class="campo__ayuda mt-4">Su reservación queda pendiente hasta que la confirmemos por teléfono.</p>
                 </aside>
             </div>
             <div class="acciones-pie">
-                <a class="btn btn--secundario" href="/complementos">&larr; Complementos</a>
+                <a class="btn btn--secundario" href="/complementos">&larr; Personalizar mi mesa</a>
             </div>
         </form>
     </div>

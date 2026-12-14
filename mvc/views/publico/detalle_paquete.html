@@ -21,12 +21,14 @@ $var activo: paquetes
                 </div>
                 $if p.get('invitados_recomendados'):
                     <p class="detalle__nota">Para $p['invitados_recomendados'] invitados$(' · %s piezas por invitado' % p['piezas_por_invitado'] if p.get('piezas_por_invitado') else '')</p>
-                $if p['productos']:
-                    <ul class="lista-check lista-check--oscura mb-4">
-                        $for f in p['productos']:
-                            <li>$f['cantidad'] piezas de $f['nombre']</li>
-                        <li>Montaje y retiro incluidos</li>
-                    </ul>
+                <ul class="lista-check lista-check--oscura mb-4">
+                    $for f in p['productos']:
+                        <li>$f['cantidad'] piezas de $f['nombre']</li>
+                    <li>$p['incluido']['letrero'] (usted elige texto y color)</li>
+                    <li>$p['incluido']['globos'] (usted elige colores)</li>
+                    <li>Montaje y retiro incluidos</li>
+                </ul>
+                <p class="campo__ayuda">Después podrá cambiar el tamaño del letrero y la cantidad de globos: solo paga la diferencia.</p>
                 <form method="post" action="/carrito/paquete">
                     <input type="hidden" name="id" value="$p['id']">
                     <button class="btn btn--bloque" type="submit">Agregar a mi carrito +</button>

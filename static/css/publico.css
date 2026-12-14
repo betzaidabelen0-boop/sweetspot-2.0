@@ -552,3 +552,11 @@ body {
   .navbar__menu.abierto,
   .navbar__acciones.abierto { display: flex; }
 }
+.cotizacion__linea--detalle {
+  gap: var(--esp-3);
+  font-size: 0.75rem;
+  color: var(--gris);
+}
+.cotizacion__linea--detalle span:last-child {
+  white-space: nowrap;
+}

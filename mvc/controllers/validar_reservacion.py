@@ -9,6 +9,8 @@ TIPOS_EVENTO = ("Boda", "XV años", "Cumpleaños", "Bautizo", "Baby shower", "Gr
 ESTILOS = ("Romántico", "Elegante", "Infantil", "Rústico", "Moderno", "Temático")
 TIPOS_ESPACIO = ("Salón cerrado", "Jardín con área techada", "Jardín al aire libre", "Casa particular", "Otro")
 
+MAX_INVITADOS = 1000
+
 OBLIGATORIOS = (("cliente_nombre", "El nombre es obligatorio."), ("cliente_telefono", "El teléfono es obligatorio."),
                 ("tipo_evento", "El tipo de evento es obligatorio."), ("ubicacion", "La ubicación es obligatoria."))
 
@@ -41,6 +43,8 @@ def validar(entrada: Any, con_estado: bool = False) -> tuple[dict[str, Any], lis
         errores.append("La hora de fin no es válida.")
     if invitados is None or invitados <= 0:
         errores.append("El número de invitados debe ser mayor a cero.")
+    elif invitados > MAX_INVITADOS:
+        errores.append(f"El número de invitados no puede ser mayor a {MAX_INVITADOS}. Para eventos más grandes, escríbanos.")
     if con_estado:
         datos["estado"] = texto(entrada, "estado") or "pendiente"
         if datos["estado"] not in ESTADOS:

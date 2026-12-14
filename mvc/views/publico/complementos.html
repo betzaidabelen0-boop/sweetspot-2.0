@@ -1,13 +1,14 @@
 $def with (v)
 $var titulo: Personaliza tu mesa
 $var activo: carrito
+$ inc = v['incluido']
 
 <section class="pagina">
     <div class="contenedor">
         <nav class="migas"><a href="/">Inicio</a> / <a href="/carrito">Carrito</a> / Personaliza tu mesa</nav>
         <div class="pagina__encabezado">
             <h1>Personaliza tu mesa</h1>
-            <p class="subtitulo">Elige los complementos que quieras y, en cada uno, el material, el color y el texto. Los precios son estimados en MXN.</p>
+            <p class="subtitulo">Elige el letrero, los globos y los complementos: tamaño, material, colores y texto. Precios estimados en MXN.</p>
         </div>
 
         $if v['errores']:
@@ -18,56 +19,176 @@ $var activo: carrito
                 </ul>
             </div>
 
-        <form method="post" action="/complementos" novalidate>
+        $if v['paquete']:
+            <div class="alerta alerta--aviso" role="note">
+                <strong>Su paquete $v['paquete']['nombre'] incluye:</strong> $inc['letrero'] (valor $$$inc['valor_letrero'])
+                y $inc['globos'].lower() (valor $$$inc['valor_globos']).<br>
+                Personalícelos: si cambia el tamaño, el material o la cantidad, solo paga la diferencia; si desmarca alguno, se le descuenta su valor.
+            </div>
+
+        <form method="post" action="/complementos" novalidate id="form-complementos"
+              data-precios="$v['precios_js']" data-base-letrero="$(inc.get('valor_letrero') or '')" data-base-globos="$(inc.get('valor_globos') or '')">
+
+            <h2 class="seccion-titulo">Letrero y globos</h2>
+            <div class="grid grid--2 complementos">
+                $for c in v['items']:
+                    $if c.get('tipo'):
+                        $ sel = v['seleccion'].get(c['id'], {})
+                        $ en_paquete = c['id'] in v['incluye']
+                        <div class="complemento">
+                            <label class="complemento__cabecera">
+                                <input type="checkbox" name="complemento" value="$c['id']" $('checked' if c['id'] in v['marcados'] else '')>
+                                <span class="complemento__cuerpo">
+                                    <strong>$c['nombre']
+                                        $if en_paquete:
+                                            <span class="insignia insignia--exito">Incluido en su paquete</span>
+                                    </strong>
+                                    <span class="texto-suave">$c['descripcion']</span>
+                                    $if en_paquete:
+                                        <span class="texto-suave">Desmarque si no lo quiere (se descuenta del total).</span>
+                                    $else:
+                                        <span class="precio precio--vino">Desde $$$c['desde'] MXN</span>
+                                </span>
+                            </label>
+
+                            <div class="complemento__opciones">
+                            $if c['tipo'] == 'letrero':
+                                <fieldset class="opciones">
+                                    <legend class="campo__etiqueta">Tamaño</legend>
+                                    $for clave, nombre, maximo in v['tamanos']:
+                                        <label class="horario-opcion">
+                                            <input type="radio" name="tamano_letrero" value="$clave" data-maximo="$maximo" $('checked' if sel.get('tamano') == clave or (not sel.get('tamano') and clave == 'mediano') else '')>
+                                            <span>$nombre · hasta $maximo letras</span>
+                                        </label>
+                                </fieldset>
+                                <fieldset class="opciones">
+                                    <legend class="campo__etiqueta">Material</legend>
+                                    $for clave, nombre in v['materiales_letrero']:
+                                        <label class="horario-opcion">
+                                            <input type="radio" name="material_letrero" value="$clave" $('checked' if sel.get('material') == clave or (not sel.get('material') and loop.first) else '')>
+                                            <span>$nombre</span>
+                                        </label>
+                                </fieldset>
+                                <div class="campo">
+                                    <label for="texto_letrero">Texto del letrero</label>
+                                    <input type="text" id="texto_letrero" name="texto_letrero" value="$sel.get('texto', '')"
+                                           maxlength="$v['max_letrero']" pattern="[$v['letras'] ]+" autocomplete="off"
+                                           data-contador="contador_letrero" placeholder="Ej. Feliz cumpleaños Ana">
+                                    <span class="campo__ayuda">Solo letras (con acentos y Ñ) y espacios · <span id="contador_letrero">$len(sel.get('texto', ''))</span>/<span id="maximo_letrero">$v['max_letrero']</span></span>
+                                </div>
+                                <fieldset class="opciones">
+                                    <legend class="campo__etiqueta">Color de las letras</legend>
+                                    <div class="colores">
+                                        $for clave, nombre, muestra in v['colores']:
+                                            <label class="color-opcion" title="$nombre">
+                                                <input type="radio" name="color_letrero" value="$clave" $('checked' if sel.get('color') == clave else '')>
+                                                <span class="color-opcion__muestra" style="background: $muestra" aria-hidden="true"></span>
+                                                <span class="color-opcion__nombre">$nombre</span>
+                                            </label>
+                                    </div>
+                                </fieldset>
+                                <details class="tabla-precios">
+                                    <summary>Ver precios del letrero</summary>
+                                    <table>
+                                        <tr>
+                                            <th></th>
+                                            $for _, nombre in v['materiales_letrero']:
+                                                <th>$nombre</th>
+                                        </tr>
+                                        $for clave, nombre, _ in v['tamanos']:
+                                            <tr>
+                                                <th>$nombre</th>
+                                                $for m, _ in v['materiales_letrero']:
+                                                    <td>$$$v['precio_letrero'][(clave, m)]</td>
+                                            </tr>
+                                    </table>
+                                </details>
+                            $elif c['tipo'] == 'globos':
+                                <fieldset class="opciones opciones--lista">
+                                    <legend class="campo__etiqueta">Cantidad y forma</legend>
+                                    $for clave, nombre, precio in v['arreglos']:
+                                        <label class="horario-opcion">
+                                            <input type="radio" name="arreglo_globos" value="$clave" $('checked' if sel.get('arreglo') == clave or (not sel.get('arreglo') and clave == 'r25') else '')>
+                                            <span>$nombre · $$$precio en látex</span>
+                                        </label>
+                                </fieldset>
+                                <fieldset class="opciones">
+                                    <legend class="campo__etiqueta">Material</legend>
+                                    $for clave, nombre, _ in v['materiales_globos']:
+                                        <label class="horario-opcion">
+                                            <input type="radio" name="material_globos" value="$clave" $('checked' if sel.get('material') == clave or (not sel.get('material') and loop.first) else '')>
+                                            <span>$nombre</span>
+                                        </label>
+                                </fieldset>
+                                <fieldset class="opciones">
+                                    <legend class="campo__etiqueta">Colores (de 1 a $v['max_colores'])</legend>
+                                    <div class="colores" data-max-colores="$v['max_colores']">
+                                        $for clave, nombre, muestra in v['colores']:
+                                            <label class="color-opcion" title="$nombre">
+                                                <input type="checkbox" name="colores_globos" value="$clave" $('checked' if clave in sel.get('colores', []) else '')>
+                                                <span class="color-opcion__muestra" style="background: $muestra" aria-hidden="true"></span>
+                                                <span class="color-opcion__nombre">$nombre</span>
+                                            </label>
+                                    </div>
+                                </fieldset>
+                                <div class="formulario__fila">
+                                    <div class="campo">
+                                        <label for="burbuja_globos">Globo burbuja con nombre (+$$$v['precio_burbuja'])</label>
+                                        <input type="text" id="burbuja_globos" name="burbuja_globos" value="$sel.get('burbuja', '')" maxlength="$v['max_burbuja']" placeholder="Opcional · ej. Valeria">
+                                        <span class="campo__ayuda">Hasta $v['max_burbuja'] letras, números y espacios.</span>
+                                    </div>
+                                    <div class="campo">
+                                        <label for="gigantes_globos">Números o letras gigantes (100 cm)</label>
+                                        <input type="text" id="gigantes_globos" name="gigantes_globos" value="$sel.get('gigantes', '')" maxlength="$v['max_gigantes']" placeholder="Opcional · ej. 15 o XV">
+                                        <span class="campo__ayuda">$$$v['precio_gigante'] cada uno, hasta $v['max_gigantes'].</span>
+                                    </div>
+                                </div>
+                            <p class="complemento__precio" data-precio="$c['tipo']" aria-live="polite"></p>
+                            </div>
+                        </div>
+            </div>
+
+            <h2 class="seccion-titulo">Complementos</h2>
             <div class="grid grid--3 complementos">
                 $for c in v['items']:
-                    $ sel = v['seleccion'].get(c['id'], {})
-                    <div class="complemento">
-                        <label class="complemento__cabecera">
-                            <input type="checkbox" name="complemento" value="$c['id']" $('checked' if c['id'] in v['marcados'] else '')>
-                            <span class="complemento__cuerpo">
-                                <strong>$c['nombre']</strong>
-                                <span class="texto-suave">$c['descripcion']</span>
-                                <span class="precio precio--vino">$('Desde ' if c.get('materiales') and len(set(m[2] for m in c['materiales'])) > 1 else '')$$$c['desde'] MXN</span>
-                            </span>
-                        </label>
-
-                        $if c.get('materiales') or c.get('colores') or c.get('texto'):
-                            <div class="complemento__opciones">
-                                $if c.get('materiales'):
-                                    <fieldset class="opciones">
-                                        <legend class="campo__etiqueta">Material</legend>
-                                        $for clave, nombre, precio in c['materiales']:
-                                            <label class="horario-opcion">
-                                                <input type="radio" name="material_$c['id']" value="$clave" $('checked' if sel.get('material') == clave or (not sel.get('material') and loop.first) else '')>
-                                                <span>$nombre · $$$precio</span>
-                                            </label>
-                                    </fieldset>
-
-                                $if c.get('texto'):
-                                    <div class="campo">
-                                        <label for="texto_$c['id']">Texto del letrero</label>
-                                        <input type="text" id="texto_$c['id']" name="texto_$c['id']" value="$sel.get('texto', '')"
-                                               maxlength="$v['max_letrero']" pattern="[$v['letras'] ]+" autocomplete="off"
-                                               data-contador="contador_$c['id']" placeholder="Ej. Feliz cumpleaños Ana">
-                                        <span class="campo__ayuda">Solo letras (con acentos y Ñ) y espacios · <span id="contador_$c['id']">$len(sel.get('texto', ''))</span>/$v['max_letrero']</span>
-                                    </div>
-
-                                $if c.get('colores'):
-                                    <fieldset class="opciones">
-                                        <legend class="campo__etiqueta">$c['etiqueta_color']</legend>
-                                        <div class="colores">
-                                            $for clave, nombre, muestra in v['colores']:
-                                                <label class="color-opcion" title="$nombre">
-                                                    <input type="radio" name="color_$c['id']" value="$clave" $('checked' if sel.get('color') == clave else '')>
-                                                    <span class="color-opcion__muestra" style="background: $muestra" aria-hidden="true"></span>
-                                                    <span class="color-opcion__nombre">$nombre</span>
+                    $if not c.get('tipo'):
+                        $ sel = v['seleccion'].get(c['id'], {})
+                        <div class="complemento">
+                            <label class="complemento__cabecera">
+                                <input type="checkbox" name="complemento" value="$c['id']" $('checked' if c['id'] in v['marcados'] else '')>
+                                <span class="complemento__cuerpo">
+                                    <strong>$c['nombre']</strong>
+                                    <span class="texto-suave">$c['descripcion']</span>
+                                    <span class="precio precio--vino">$('Desde ' if c.get('materiales') and len(set(m[2] for m in c['materiales'])) > 1 else '')$$$c['desde'] MXN</span>
+                                </span>
+                            </label>
+                            $if c.get('materiales') or c.get('colores'):
+                                <div class="complemento__opciones">
+                                    $if c.get('materiales'):
+                                        <fieldset class="opciones">
+                                            <legend class="campo__etiqueta">Material</legend>
+                                            $for clave, nombre, precio in c['materiales']:
+                                                <label class="horario-opcion">
+                                                    <input type="radio" name="material_$c['id']" value="$clave" $('checked' if sel.get('material') == clave or (not sel.get('material') and loop.first) else '')>
+                                                    <span>$nombre · $$$precio</span>
                                                 </label>
-                                        </div>
-                                    </fieldset>
-                            </div>
-                    </div>
+                                        </fieldset>
+                                    $if c.get('colores'):
+                                        <fieldset class="opciones">
+                                            <legend class="campo__etiqueta">$c['etiqueta_color']</legend>
+                                            <div class="colores">
+                                                $for clave, nombre, muestra in v['colores']:
+                                                    <label class="color-opcion" title="$nombre">
+                                                        <input type="radio" name="color_$c['id']" value="$clave" $('checked' if sel.get('color') == clave else '')>
+                                                        <span class="color-opcion__muestra" style="background: $muestra" aria-hidden="true"></span>
+                                                        <span class="color-opcion__nombre">$nombre</span>
+                                                    </label>
+                                            </div>
+                                        </fieldset>
+                                </div>
+                        </div>
             </div>
+
             <div class="acciones-pie">
                 <a class="btn btn--secundario" href="/carrito">&larr; Volver al carrito</a>
                 <button class="btn" type="submit">Elegir fecha &rarr;</button>
@@ -77,14 +198,53 @@ $var activo: carrito
 </section>
 
 <script>
-/* Contador de caracteres del letrero y aviso inmediato si se escribe algo que no es letra o espacio.
-   La regla real la revisa el servidor (complementos.py). */
-document.querySelectorAll('input[data-contador]').forEach(function (campo) {
-    var contador = document.getElementById(campo.dataset.contador);
-    function revisar() {
-        contador.textContent = campo.value.length;
-        campo.closest('.campo').classList.toggle('campo--error', campo.value !== '' && !new RegExp('^(?:' + campo.pattern + ')$$').test(campo.value));
+/* Ayudas mientras el cliente elige: precio del letrero y de los globos (con el ajuste si vienen en el paquete),
+   contador de letras según el tamaño y máximo de colores. Las reglas reales las revisa el servidor. */
+(function () {
+    var form = document.getElementById('form-complementos');
+    var P = JSON.parse(form.dataset.precios);
+    function valor(nombre) { var e = form.querySelector('input[name="' + nombre + '"]:checked'); return e ? e.value : ''; }
+    function dinero(n) { return (n < 0 ? '−$$' : '$$') + Math.abs(n).toLocaleString('es-MX'); }
+    function marcado(id) { return form.querySelector('input[name="complemento"][value="' + id + '"]').checked; }
+
+    function mostrar(tipo, precio, extras, base) {
+        var p = form.querySelector('[data-precio="' + tipo + '"]');
+        if (!p) return;
+        var texto = 'Precio: ' + dinero(precio);
+        if (base !== '') {
+            var ajuste = precio - parseInt(base, 10);
+            texto = 'Valor: ' + dinero(precio) + ' · ' + (ajuste === 0 ? 'sin costo extra (incluido)' : 'ajuste ' + (ajuste > 0 ? '+' : '') + dinero(ajuste));
+        }
+        if (extras) texto += ' · extras ' + dinero(extras);
+        p.textContent = texto;
     }
-    campo.addEventListener('input', revisar);
-});
+
+    function letrero() {
+        var t = valor('tamano_letrero'), m = valor('material_letrero');
+        var campo = document.getElementById('texto_letrero');
+        var maximo = P.maximos[t] || 27;
+        campo.maxLength = maximo;
+        document.getElementById('maximo_letrero').textContent = maximo;
+        document.getElementById('contador_letrero').textContent = campo.value.length;
+        var malo = campo.value !== '' && (!new RegExp('^(?:' + campo.pattern + ')$$').test(campo.value) || campo.value.length > maximo);
+        campo.closest('.campo').classList.toggle('campo--error', malo);
+        mostrar('letrero', P.letrero[t + '|' + m] || 0, 0, form.dataset.baseLetrero);
+    }
+
+    function globos() {
+        var a = valor('arreglo_globos'), m = valor('material_globos');
+        var precio = Math.round((P.arreglos[a] || 0) * (P.factores[m] || 1) / 10) * 10;
+        var extras = 0;
+        if (document.getElementById('burbuja_globos').value.trim()) extras += P.burbuja;
+        extras += document.getElementById('gigantes_globos').value.replace(/\s/g, '').length * P.gigante;
+        mostrar('globos', precio, extras, form.dataset.baseGlobos);
+        var caja = form.querySelector('[data-max-colores]'), max = parseInt(caja.dataset.maxColores, 10);
+        var elegidos = caja.querySelectorAll('input:checked').length;
+        caja.querySelectorAll('input').forEach(function (i) { i.disabled = !i.checked && elegidos >= max; });
+    }
+
+    form.addEventListener('input', function () { letrero(); globos(); });
+    form.addEventListener('change', function () { letrero(); globos(); });
+    letrero(); globos();
+})();
 </script>
