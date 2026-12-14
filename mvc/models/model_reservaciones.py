@@ -1,5 +1,6 @@
 """Modelo de la tabla reservaciones (RF-17 a RF-20)."""
 import logging
+from datetime import datetime, timezone
 from typing import Any
 
 from mvc.models.model_base import ModelBase
@@ -88,7 +89,9 @@ class ModelReservaciones(ModelBase):
             id_num = self.validar_hash(id_reservacion)
             if id_num is None:
                 return False
-            return bool(self.supabase.table("reservaciones").update(self._datos(valores)).eq("id", id_num).execute().data)
+            datos = self._datos(valores)
+            datos["updated_at"] = datetime.now(timezone.utc).isoformat()  # cuándo cambió (p. ej. para ocultar rechazadas)
+            return bool(self.supabase.table("reservaciones").update(datos).eq("id", id_num).execute().data)
         except Exception as error:
             logger.error("ERROR 904: %s", error)
             return False
@@ -150,3 +153,21 @@ class ModelReservaciones(ModelBase):
         except Exception as error:
             logger.error("ERROR 910: %s", error)
             return []
+
+    def motivos(self, reservaciones: list[dict[str, Any]]) -> dict[str, str]:
+        """Último motivo escrito para cada reservación rechazada o cancelada (por id firmado)."""
+        cerradas = {self.validar_hash(r["id"]): r["id"] for r in reservaciones if r.get("estado") in NO_OCUPAN}
+        cerradas.pop(None, None)
+        if not cerradas:
+            return {}
+        try:
+            registros = (self.supabase.table("reservacion_historial").select("reservacion_id, estado_nuevo, motivo, created_at")
+                         .in_("reservacion_id", list(cerradas)).order("created_at").execute().data or [])
+            motivos: dict[str, str] = {}
+            for h in registros:  # del más antiguo al más reciente: se queda el último
+                if h.get("motivo") and h.get("estado_nuevo") in NO_OCUPAN:
+                    motivos[cerradas[h["reservacion_id"]]] = h["motivo"]
+            return motivos
+        except Exception as error:
+            logger.error("ERROR 911: %s", error)
+            return {}

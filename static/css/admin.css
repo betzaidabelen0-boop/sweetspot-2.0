@@ -223,7 +223,7 @@
   border-color: var(--vino);
 }
 .tabla__acciones {
-  text-align: right;
+  text-align: center;
   white-space: nowrap;
 }
 .tabla__acciones a + a {
@@ -447,4 +447,15 @@ a.avatar { text-decoration: none; }
   .admin__contenido { padding: 0; }
   .admin__columnas { display: block; }
   .tarjeta { break-inside: avoid; box-shadow: none; }
+}
+
+.motivo {
+  display: block;
+  max-width: 220px;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--gris);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

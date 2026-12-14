@@ -26,6 +26,8 @@ $var activo: mis_reservaciones
                     <div class="datos-fila"><span>Horario</span><strong>$r['hora_inicio']$(' – ' + r['hora_fin'] if r['hora_fin'] else '') h</strong></div>
                     <div class="datos-fila"><span>Lugar</span><strong>$r['ubicacion']</strong></div>
                     <div class="datos-fila datos-fila--total"><span>Total estimado</span><strong>$$$r['total_texto']</strong></div>
+                    $if r.get('motivo'):
+                        <p class="motivo-cliente"><strong>Motivo:</strong> $r['motivo']</p>
                     <div class="acciones-pie">
                         <a class="btn btn--secundario" href="/reservacion?id=$r['id']">Ver detalle</a>
                         $if r['cancelable']:
@@ -43,6 +45,8 @@ $var activo: mis_reservaciones
                     <h3 class="tarjeta__titulo mt-4">$(r['nombre_evento'] or r['tipo_evento'])</h3>
                     <div class="datos-fila"><span>Fecha</span><strong>$r['fecha_texto']</strong></div>
                     <div class="datos-fila datos-fila--total"><span>Total estimado</span><strong>$$$r['total_texto']</strong></div>
+                    $if r.get('motivo'):
+                        <p class="motivo-cliente"><strong>Motivo:</strong> $r['motivo']</p>
                 </article>
             </div>
     </div>

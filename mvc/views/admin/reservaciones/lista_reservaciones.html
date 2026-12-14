@@ -31,7 +31,10 @@ $var activo: reservaciones
                         <td>$(r['num_invitados'] or '—')</td>
                         <td>$r['ubicacion']</td>
                         <td>$(r['paquete'] or '—')</td>
-                        <td><span class="estado estado--$r['estado']">$r['estado']</span></td>
+                        <td><span class="estado estado--$r['estado']">$r['estado']</span>
+                            $if r.get('motivo'):
+                                <span class="motivo" title="$r['motivo']">$r['motivo']</span>
+                        </td>
                         <td class="tabla__acciones">
                             <a href="/admin/reservaciones/ver?id=$r['id']">Ver</a>
                             <a class="tabla__borrar" href="/admin/reservaciones/borrar?id=$r['id']">Eliminar</a>

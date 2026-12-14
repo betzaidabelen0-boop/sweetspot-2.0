@@ -53,6 +53,9 @@ class MisReservaciones:
     def GET(self) -> Any:
         cliente = requiere_cliente()
         reservaciones = [adornar(r) for r in ModelReservaciones().de_cliente(cliente["id"])]
+        motivos = ModelReservaciones().motivos(reservaciones)
+        for r in reservaciones:
+            r["motivo"] = motivos.get(r["id"], "")
         proximas = [r for r in reservaciones if str(r["fecha_evento"])[:10] >= hoy().isoformat()]
         pasadas = [r for r in reservaciones if r not in proximas]
         proximas.reverse()  # la más cercana primero
