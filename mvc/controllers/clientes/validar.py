@@ -6,16 +6,12 @@ PATRON_NOMBRE = re.compile(r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ][A-Za-zÁÉÍ�
 
 
 def normalizar_telefono(valor: str) -> str | None:
-    """Teléfono de México a 10 dígitos. Acepta espacios, guiones, paréntesis y la lada +52 / 52 / +521.
-    Regresa None si no quedan exactamente 10 dígitos."""
-    digitos = re.sub(r"\D", "", str(valor or ""))
-    if len(digitos) == 13 and digitos.startswith("521"):
-        digitos = digitos[3:]
-    elif len(digitos) == 12 and digitos.startswith("52"):
-        digitos = digitos[2:]
-    if len(digitos) != 10 or len(set(digitos)) == 1:  # 0000000000, 5555555555… no son reales
+    """Teléfono de México: exactamente 10 dígitos (solo se ignoran espacios y guiones).
+    No acepta lada internacional (+52), letras ni otros signos. Regresa None si no es válido."""
+    texto = re.sub(r"[\s-]", "", str(valor or ""))
+    if not re.fullmatch(r"[0-9]{10}", texto) or len(set(texto)) == 1:  # 0000000000, 5555555555… no son reales
         return None
-    return digitos
+    return texto
 
 
 def telefono_legible(digitos: str) -> str:

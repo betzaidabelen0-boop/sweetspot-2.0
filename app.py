@@ -18,6 +18,7 @@ from mvc.controllers.publico.no_encontrado import pagina_no_encontrada
 # Cuentas de clientes (obligatorias para ver el catálogo y reservar)
 from mvc.controllers.clientes.cuenta import (Entrar, OlvidePassword, ReenviarVerificacion, Registro, Restablecer,
                                              Salir, Verificar)
+from mvc.controllers.clientes.reservaciones import CancelarReservacion, MisReservaciones
 
 # Módulo 1: autenticación y sesiones
 from mvc.controllers.admin.login import Login
@@ -53,6 +54,8 @@ from mvc.controllers.admin.reservaciones.insertar_reservacion import InsertarRes
 from mvc.controllers.admin.reservaciones.borrar_reservacion import BorrarReservacion
 from mvc.controllers.admin.reservaciones.estado_reservacion import EstadoReservacion
 from mvc.controllers.admin.perfil.perfil import Perfil
+from mvc.controllers.admin.agenda.agenda import Agenda
+from mvc.controllers.admin.clientes.lista_clientes import ListaClientes
 
 # Los errores van a app.log y también a la consola: en Render, la consola es la pestaña «Logs»
 # (el archivo app.log no se puede ver ahí).
@@ -89,6 +92,8 @@ urls = (
     '/olvide_password', 'OlvidePassword',
     '/restablecer', 'Restablecer',
     '/salir', 'Salir',
+    '/mis_reservaciones', 'MisReservaciones',
+    '/cancelar_reservacion', 'CancelarReservacion',
 
     # Módulo 1: autenticación
     '/login', 'Login',
@@ -99,6 +104,8 @@ urls = (
     '/admin/?', 'AdminIndex',
     '/admin/cambiar_password', 'CambiarPassword',
     '/admin/perfil', 'Perfil',
+    '/admin/agenda', 'Agenda',
+    '/admin/clientes', 'ListaClientes',
     '/admin/usuarios/?', 'ListaUsuarios',
     '/admin/usuarios/ver', 'VerUsuario',
     '/admin/usuarios/insertar', 'InsertarUsuario',

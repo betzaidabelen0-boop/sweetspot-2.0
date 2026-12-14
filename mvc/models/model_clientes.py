@@ -179,3 +179,13 @@ class ModelClientes(ModelBase):
         except Exception as error:
             logger.error("ERROR 3109: %s", error)
             return None
+
+    def listar(self) -> list[dict[str, Any]]:
+        """Cuentas de clientes para el panel (sin hashes ni tokens)."""
+        try:
+            registros = (self.supabase.table("clientes").select("id, nombre, email, telefono, verificado, created_at")
+                         .order("created_at", desc=True).execute().data or [])
+            return [dict(r) for r in registros]
+        except Exception as error:
+            logger.error("ERROR 3110: %s", error)
+            return []

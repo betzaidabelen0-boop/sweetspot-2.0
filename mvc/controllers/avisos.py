@@ -40,7 +40,7 @@ def _caja(titulo: str, parrafo: str, filas: list[tuple[str, str]]) -> str:
             f'<p style="color:#786f6b;font-size:12px;margin-top:24px">SweetsPot · Mesas de dulces para tu evento</p></div>')
 
 
-def avisar_cliente(r: dict[str, Any], estado: str) -> bool:
+def avisar_cliente(r: dict[str, Any], estado: str, motivo: str = "") -> bool:
     """Manda al cliente el estado de su reservación. Regresa True si se intentó enviar."""
     correo = (r.get("cliente_correo") or "").strip()
     if not correo or estado not in TEXTOS or not correo_configurado():
@@ -52,6 +52,7 @@ def avisar_cliente(r: dict[str, Any], estado: str) -> bool:
         ("Fecha", str(r.get("fecha_texto") or r.get("fecha_evento") or "")),
         ("Hora", str(r.get("hora_inicio") or "")[:5]),
         ("Total estimado", f"${total:,.0f} MXN" if total else ""),
+        ("Motivo", motivo),
     ])
     _en_segundo_plano(correo, f"SweetsPot: {titulo}", html)
     return True
@@ -68,3 +69,17 @@ def avisar_equipo(r: dict[str, Any], enlace: str) -> None:
     ])
     for correo in ModelUsuarios().correos_con_avisos():
         _en_segundo_plano(correo, "SweetsPot: nueva reservación", html)
+
+
+def avisar_cancelacion(r: dict[str, Any], motivo: str, enlace: str) -> None:
+    """El cliente canceló: se avisa a todo el personal (admin y empleados), tengan o no activados los avisos."""
+    if not correo_configurado():
+        return
+    html = _caja("Un cliente canceló su reservación", "La fecha ya quedó libre en el calendario.", [
+        ("Cliente", r.get("cliente_nombre", "")), ("Teléfono", r.get("cliente_telefono", "")),
+        ("Evento", r.get("nombre_evento") or r.get("tipo_evento") or ""),
+        ("Fecha", str(r.get("fecha_texto") or r.get("fecha_evento") or "")),
+        ("Hora", str(r.get("hora_inicio") or "")[:5]), ("Motivo", motivo), ("Ver en el panel", enlace),
+    ])
+    for usuario in ModelUsuarios().listar():
+        _en_segundo_plano(usuario["email"], "SweetsPot: reservación cancelada por el cliente", html)

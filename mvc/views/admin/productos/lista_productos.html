@@ -7,7 +7,8 @@ $var activo: productos
         <h1>Productos</h1>
         <p class="texto-suave">$len(productos) productos en el catálogo.</p>
     </div>
-    <a class="btn" href="/admin/productos/insertar">Nuevo producto +</a>
+    $if es_admin():
+        <a class="btn" href="/admin/productos/insertar">Nuevo producto +</a>
 </div>
 
 <form class="filtros" method="get" action="/admin/productos">
@@ -41,8 +42,10 @@ $var activo: productos
                         </td>
                         <td class="tabla__acciones">
                             <a href="/admin/productos/ver?id=$p['id']">Ver</a>
-                            <a href="/admin/productos/actualizar?id=$p['id']">Editar</a>
-                            <a class="tabla__borrar" href="/admin/productos/borrar?id=$p['id']">Eliminar</a>
+                            $if es_admin():
+                                <a href="/admin/productos/actualizar?id=$p['id']">Editar</a>
+                            $if es_admin():
+                                <a class="tabla__borrar" href="/admin/productos/borrar?id=$p['id']">Eliminar</a>
                         </td>
                     </tr>
                 </tbody>

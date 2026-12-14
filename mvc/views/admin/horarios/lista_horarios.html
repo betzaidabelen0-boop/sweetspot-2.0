@@ -8,7 +8,8 @@ $ mes = d['mes']
         <h1>Fechas agendadas</h1>
         <p class="texto-suave">Horarios disponibles y eventos del mes.</p>
     </div>
-    <a class="btn" href="/admin/horarios/insertar">Agregar horario +</a>
+    $if es_admin():
+        <a class="btn" href="/admin/horarios/insertar">Agregar horario +</a>
 </div>
 
 <div class="admin__columnas">
@@ -69,8 +70,10 @@ $ mes = d['mes']
                     </div>
                     <span class="horario__acciones">
                         <a href="/admin/horarios/ver?id=$h['id']">Ver</a>
-                        <a href="/admin/horarios/actualizar?id=$h['id']">Editar</a>
-                        <a class="tabla__borrar" href="/admin/horarios/borrar?id=$h['id']">Eliminar</a>
+                        $if es_admin():
+                            <a href="/admin/horarios/actualizar?id=$h['id']">Editar</a>
+                        $if es_admin():
+                            <a class="tabla__borrar" href="/admin/horarios/borrar?id=$h['id']">Eliminar</a>
                     </span>
                 </div>
             $for r in d['detalle']['reservaciones']:
@@ -80,11 +83,13 @@ $ mes = d['mes']
                     $r['hora_inicio'] · $(r['num_invitados'] or '—') invitados · $r['ubicacion']
                     <br><a class="enlace-flecha" href="/admin/reservaciones/ver?id=$r['id']">Revisar solicitud &rarr;</a>
                 </div>
-            <a class="btn btn--secundario btn--bloque mt-4" href="/admin/horarios/insertar?fecha=$d['dia']">Agregar horario este día</a>
+            $if es_admin():
+                <a class="btn btn--secundario btn--bloque mt-4" href="/admin/horarios/insertar?fecha=$d['dia']">Agregar horario este día</a>
         $else:
             <h2 class="tarjeta__titulo">Elige un día</h2>
             <p class="texto-suave">Toca una fecha con horarios o eventos para ver el detalle.</p>
-            <a class="btn btn--secundario btn--bloque" href="/admin/horarios/insertar">Agregar horario</a>
+            $if es_admin():
+                <a class="btn btn--secundario btn--bloque" href="/admin/horarios/insertar">Agregar horario</a>
     </aside>
 </div>
 
@@ -105,8 +110,10 @@ $ mes = d['mes']
                         <td><span class="estado estado--$h['estado']">$h['estado']</span></td>
                         <td class="tabla__acciones">
                             <a href="/admin/horarios/ver?id=$h['id']">Ver</a>
-                            <a href="/admin/horarios/actualizar?id=$h['id']">Editar</a>
-                            <a class="tabla__borrar" href="/admin/horarios/borrar?id=$h['id']">Eliminar</a>
+                            $if es_admin():
+                                <a href="/admin/horarios/actualizar?id=$h['id']">Editar</a>
+                            $if es_admin():
+                                <a class="tabla__borrar" href="/admin/horarios/borrar?id=$h['id']">Eliminar</a>
                         </td>
                     </tr>
                 </tbody>

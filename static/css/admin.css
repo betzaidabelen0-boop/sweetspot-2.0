@@ -412,3 +412,39 @@
 .perfil__fila { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3); margin-top: var(--esp-3); }
 .avatar--grande { width: 56px; height: 56px; font-size: 1.1rem; }
 a.avatar { text-decoration: none; }
+
+/* HISTORIAL DE LA RESERVACIÓN ========================================= */
+.historial { list-style: none; margin: 0; padding: 0; }
+.historial__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--esp-3) 0;
+  border-bottom: 1px solid var(--rosa-linea);
+  font-size: 0.82rem;
+}
+.historial__item:last-child { border-bottom: 0; }
+.historial__cuando { color: var(--gris); font-size: 0.75rem; }
+.historial__motivo { color: var(--carbon); font-style: italic; }
+
+/* HOJA DE TRABAJO ===================================================== */
+.agenda__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-4);
+  flex-wrap: wrap;
+}
+.agenda__nav form { display: flex; gap: var(--esp-2); }
+.agenda__titulo { margin: 0 0 var(--esp-4); }
+.agenda__evento { margin-bottom: var(--esp-4); }
+.agenda__cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--esp-3); }
+.agenda__pedido { margin: var(--esp-3) 0 0; padding-left: 1.2rem; font-size: 0.82rem; }
+
+@media print {
+  .admin__lateral, .admin__barra, .no-imprimir { display: none !important; }
+  .admin__contenido { padding: 0; }
+  .admin__columnas { display: block; }
+  .tarjeta { break-inside: avoid; box-shadow: none; }
+}

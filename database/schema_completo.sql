@@ -180,3 +180,14 @@ create table public.reservacion_servicios (
     nombre_servicio  text    not null,
     precio           numeric not null default 0 check (precio >= 0)
 );
+
+create table public.reservacion_historial (
+    id               bigint generated always as identity primary key,
+    reservacion_id   bigint      not null references public.reservaciones(id) on delete cascade,
+    estado_anterior  text,
+    estado_nuevo     text        not null,
+    autor            text        not null,
+    motivo           text,
+    created_at       timestamptz not null default now()
+);
+create index reservacion_historial_idx on public.reservacion_historial (reservacion_id);

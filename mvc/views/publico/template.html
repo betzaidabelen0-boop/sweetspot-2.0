@@ -37,6 +37,7 @@ $ candado = '' if cliente else ' <span class="navbar__candado" aria-label="(requ
             <div class="navbar__acciones">
                 $if cliente:
                     <span class="navbar__enlace navbar__cliente">Hola, $cliente['nombre'].split()[0]</span>
+                    <a class="navbar__enlace $('activo' if activo == 'mis_reservaciones' else '')" href="/mis_reservaciones">Mis reservaciones</a>
                     <a class="navbar__enlace" href="/salir">Salir</a>
                 $else:
                     <a class="navbar__enlace $('activo' if activo == 'cuenta' else '')" href="/entrar">Entrar</a>

@@ -5,6 +5,7 @@ from typing import Any
 import web
 
 from mvc.controllers.admin.base import render, requiere_sesion
+from mvc.controllers.admin.perfil.perfil import hora
 from mvc.controllers.admin.reservaciones.comun import CAMBIOS, adornar, no_encontrada, pedido
 from mvc.models.model_reservaciones import ModelReservaciones
 
@@ -19,4 +20,5 @@ class VerReservacion:
         if reservacion is None:
             return no_encontrada()
         renglones, comentarios = pedido(reservacion)
-        return render.reservaciones.ver_reservacion(adornar(reservacion), renglones, comentarios, CAMBIOS)
+        historial = [dict(h, cuando=hora(h.get("created_at"))) for h in ModelReservaciones().historial(reservacion["id"])]
+        return render.reservaciones.ver_reservacion(adornar(reservacion), renglones, comentarios, CAMBIOS, historial)

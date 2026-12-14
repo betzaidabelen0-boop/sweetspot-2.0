@@ -38,7 +38,7 @@ def formulario(reservacion: dict[str, Any], errores: list[str], nuevo: bool) -> 
     return render.reservaciones.form_reservacion(reservacion, opciones, errores, nuevo)
 
 
-def pedido(r: dict[str, Any]) -> tuple[list[dict[str, Any]], str]:
+def pedido(r: dict[str, Any], con_fotos: bool = True) -> tuple[list[dict[str, Any]], str]:
     """Separa el pedido (con la foto de cada producto o paquete) de los comentarios libres del cliente."""
     renglones: list[dict[str, Any]] = []
     libres: list[str] = []
@@ -50,7 +50,7 @@ def pedido(r: dict[str, Any]) -> tuple[list[dict[str, Any]], str]:
                 break
         else:
             libres.append(linea)
-    if renglones:
+    if renglones and con_fotos:
         fotos = {p["nombre"].strip().lower(): p.get("fotografia") for p in ModelProductos().listarTodos()}
         fotos_paquetes = {p["nombre"].strip().lower(): p.get("fotografia") for p in ModelPaquetes().listar()}
         for renglon in renglones:

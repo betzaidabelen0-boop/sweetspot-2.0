@@ -31,7 +31,7 @@ $var activo: reservaciones
                 <div class="formulario__fila">
                     <div class="campo">
                         <label for="cliente_telefono">Teléfono <span class="obligatorio">*</span></label>
-                        <input type="tel" id="cliente_telefono" name="cliente_telefono" value="$(r.get('cliente_telefono') or '')" required>
+                        <input type="tel" id="cliente_telefono" name="cliente_telefono" value="$(r.get('cliente_telefono') or '')" autocomplete="tel-national" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="7751234567" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" required>
                     </div>
                     <div class="campo">
                         <label for="cliente_correo">Correo</label>

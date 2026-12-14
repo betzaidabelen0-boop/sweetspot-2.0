@@ -4,7 +4,7 @@ from typing import Any
 
 import web
 
-from mvc.controllers.admin.base import mensaje, requiere_sesion, validar_csrf
+from mvc.controllers.admin.base import mensaje, requiere_admin, validar_csrf
 from mvc.controllers.admin.paquetes.comun import formulario, validar
 from mvc.models.model_archivos import ErrorArchivo, borrar_foto, guardar_foto, hay_archivo
 from mvc.models.model_paquetes import ModelPaquetes
@@ -15,11 +15,11 @@ logger = logging.getLogger(__name__)
 class InsertarPaquete:
 
     def GET(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         return formulario({"id": "", "disponible": True, "productos": []}, [], True)
 
     def POST(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         entrada = web.input(fotografia={}, producto_id=[], cantidad=[], csrf="", accion="")
         validar_csrf(entrada)
         if entrada.accion == "cancelar":

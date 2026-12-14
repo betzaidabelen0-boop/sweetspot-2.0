@@ -21,9 +21,11 @@ $ usuario = usuario_actual()
         <nav aria-label="Panel">
             <a class="admin__enlace $('activo' if activo == 'inicio' else '')" href="/admin">Inicio</a>
             <a class="admin__enlace $('activo' if activo == 'reservaciones' else '')" href="/admin/reservaciones">Reservaciones</a>
+            <a class="admin__enlace $('activo' if activo == 'agenda' else '')" href="/admin/agenda">Hoja de trabajo</a>
             <a class="admin__enlace $('activo' if activo == 'horarios' else '')" href="/admin/horarios">Calendario y horarios</a>
             <a class="admin__enlace $('activo' if activo == 'productos' else '')" href="/admin/productos">Productos</a>
             <a class="admin__enlace $('activo' if activo == 'paquetes' else '')" href="/admin/paquetes">Paquetes</a>
+            <a class="admin__enlace $('activo' if activo == 'clientes' else '')" href="/admin/clientes">Clientes</a>
             $if es_admin():
                 <a class="admin__enlace $('activo' if activo == 'usuarios' else '')" href="/admin/usuarios">Usuarios</a>
             <a class="admin__enlace $('activo' if activo in ('perfil', 'password') else '')" href="/admin/perfil">Mi perfil</a>

@@ -4,7 +4,7 @@ from typing import Any
 
 import web
 
-from mvc.controllers.admin.base import mensaje, render, requiere_sesion, validar_csrf
+from mvc.controllers.admin.base import mensaje, render, requiere_admin, validar_csrf
 from mvc.controllers.admin.horarios.comun import no_encontrado, validar
 from mvc.models.model_horarios import ESTADOS, ModelHorarios
 
@@ -14,12 +14,12 @@ logger = logging.getLogger(__name__)
 class ActualizarHorario:
 
     def GET(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         horario = ModelHorarios().buscar(web.input(id="").id)
         return render.horarios.form_horario(horario, [], ESTADOS, False) if horario else no_encontrado()
 
     def POST(self) -> Any:
-        requiere_sesion()
+        requiere_admin()
         entrada = web.input(id="", csrf="", accion="")
         validar_csrf(entrada)
         if entrada.accion == "cancelar":

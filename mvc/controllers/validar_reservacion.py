@@ -30,7 +30,7 @@ def validar(entrada: Any, con_estado: bool = False) -> tuple[dict[str, Any], lis
         # Teléfono de México: se guarda con 10 dígitos para poder marcar o escribir por WhatsApp sin dudas
         telefono = normalizar_telefono(datos["cliente_telefono"])
         if telefono is None:
-            errores.append("El teléfono debe tener 10 dígitos (ej. 775 123 4567).")
+            errores.append("El teléfono debe tener exactamente 10 dígitos, sin lada (ej. 7751234567).")
         else:
             datos["cliente_telefono"] = telefono
     if datos["cliente_correo"] and error_correo(datos["cliente_correo"]):

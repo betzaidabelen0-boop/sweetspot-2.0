@@ -70,7 +70,7 @@ class Registro:
         errores = [e for e in (error_nombre(datos["nombre"]), error_correo(datos["email"])) if e]
         telefono = normalizar_telefono(datos["telefono"])
         if telefono is None:
-            errores.append("El teléfono debe tener 10 dígitos (ej. 775 123 4567).")
+            errores.append("El teléfono debe tener exactamente 10 dígitos, sin lada (ej. 7751234567).")
         errores.extend(errores_password(entrada.password, datos["email"]))
         if entrada.password != entrada.confirmar:
             errores.append("Las contraseñas no coinciden.")
