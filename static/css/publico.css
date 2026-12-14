@@ -15,11 +15,13 @@
   background: var(--blanco);
   border-bottom: 1px solid var(--rosa-linea);
 }
+/* Logo | menú | acciones: flex para que cada parte ocupe lo que necesita (con la cuadrícula 1fr auto 1fr,
+   «Entrar · Crear cuenta · botón» no cabían en su tercio y se encimaban con el menú) */
 .navbar__interior {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
   align-items: center;
-  column-gap: var(--esp-5);
+  justify-content: space-between;
+  gap: var(--esp-5);
   min-height: var(--alto-navbar);
 }
 .navbar__logo {
@@ -42,6 +44,7 @@
 .navbar__enlace {
   font-size: 0.78rem;
   color: var(--gris);
+  white-space: nowrap;
 }
 .navbar__enlace:hover {
   color: var(--vino);
@@ -423,18 +426,6 @@ a.calendario__dia {
 @media (max-width: 768px) {
   .reserva { grid-template-columns: 1fr; }
   .reserva .cotizacion { position: static; }
-  .navbar__interior { grid-template-columns: 1fr auto; }
-  .navbar__toggle { display: block; }
-  .navbar__menu,
-  .navbar__acciones {
-    display: none;
-    grid-column: 1 / -1;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: var(--esp-3) 0;
-  }
-  .navbar__menu.abierto,
-  .navbar__acciones.abierto { display: flex; }
 
   .beneficios {
     flex-direction: column;
@@ -505,6 +496,59 @@ a.calendario__dia {
   white-space: nowrap;
 }
 .navbar__candado {
-  font-size: 0.7em;
-  opacity: 0.7;
+  margin-left: 3px;
+  font-size: 0.75em;
+  vertical-align: 1px;
+  opacity: 0.65;
+}
+
+/* Pie siempre al fondo: en páginas cortas (entrar, crear cuenta, avisos) no queda una franja blanca debajo */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.footer {
+  margin-top: auto;
+}
+
+/* Entrar / crear cuenta / recuperar: la caja al centro de la pantalla (entre el menú y el pie) */
+.pagina--centrada {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  padding: var(--esp-6) 0;
+}
+.pagina--centrada .cuenta {
+  width: 100%;
+}
+.pagina--centrada .resultado {
+  margin: 0 auto;
+}
+
+/* Menú en pantallas medianas: menos espacio entre enlaces */
+@media (max-width: 1200px) {
+  .navbar__menu { gap: var(--esp-4); }
+  .navbar__acciones { gap: var(--esp-3); }
+}
+
+/* Tabletas y celulares: menú de hamburguesa */
+@media (max-width: 1024px) {
+  .navbar__interior {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0;
+  }
+  .navbar__toggle { display: block; }
+  .navbar__menu,
+  .navbar__acciones {
+    display: none;
+    grid-column: 1 / -1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--esp-3);
+    padding: var(--esp-3) 0;
+  }
+  .navbar__menu.abierto,
+  .navbar__acciones.abierto { display: flex; }
 }

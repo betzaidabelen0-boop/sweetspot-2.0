@@ -2,6 +2,7 @@ $def with (content)
 $ activo = content.get('activo', '')
 $ cliente = cliente_actual()
 $# Sin sesión, las secciones que la piden llevan un candado y un title que explica por qué
+$ v = version()
 $ candado = '' if cliente else ' <span class="navbar__candado" aria-label="(requiere iniciar sesión)">&#128274;</span>'
 
 <!DOCTYPE html>
@@ -12,9 +13,9 @@ $ candado = '' if cliente else ' <span class="navbar__candado" aria-label="(requ
     <title>$content.get('titulo', 'SweetsPot') | SweetsPot</title>
 
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
-    <link rel="stylesheet" href="/static/css/base.css">
-    <link rel="stylesheet" href="/static/css/componentes.css">
-    <link rel="stylesheet" href="/static/css/publico.css">
+    <link rel="stylesheet" href="/static/css/base.css?v=$v">
+    <link rel="stylesheet" href="/static/css/componentes.css?v=$v">
+    <link rel="stylesheet" href="/static/css/publico.css?v=$v">
 </head>
 <body>
     <div class="franja"></div>
