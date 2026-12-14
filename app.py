@@ -54,12 +54,13 @@ from mvc.controllers.admin.reservaciones.borrar_reservacion import BorrarReserva
 from mvc.controllers.admin.reservaciones.estado_reservacion import EstadoReservacion
 from mvc.controllers.admin.perfil.perfil import Perfil
 
+# Los errores van a app.log y también a la consola: en Render, la consola es la pestaña «Logs»
+# (el archivo app.log no se puede ver ahí).
 logging.basicConfig(
-    filename="app.log",
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S",
-    encoding="utf-8",
+    handlers=[logging.FileHandler("app.log", encoding="utf-8"), logging.StreamHandler()],
 )
 logging.getLogger("httpx").setLevel(logging.WARNING)
 logger = logging.getLogger(__name__)
